@@ -233,6 +233,10 @@ fun App() {
                         onMoreClick = {
                             selectedItem = ToteatBottomBarButtonType.ViewMore
                             toastMessage = "Has presionado Ver más"
+                        },
+                        onExpressSaleClick = {
+                            selectedItem = ToteatBottomBarButtonType.ExpressSale
+                            toastMessage = "Has presionado Venta express"
                         }
                     )
                 }

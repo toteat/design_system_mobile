@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.84] - 2026-11-24
+### Added
+- **ToteatBottomBar**: Optional fourth item "Venta express" (Figma Toteat Go, 24177:55601), between "Todas las mesas" and "Ver más". It's shown only when the new `onExpressSaleClick: (() -> Unit)? = null` parameter, added after `testTag`, isn't null, so existing calls keep the three items they have today with the same order, semantics and test tags. New `ToteatBottomBarButtonType.ExpressSale` (existing `icon_split_bill` drawable, new string `bottom_bar_express_sale`). Test tag: `${testTag}_express_sale`.
+- **Previews / showcase**: preview with the four items; the showcase bar shows "Venta express".
+- **Tests** (`iosTest`): `ToteatBottomBarTest` checks that the item is absent without the callback, sits between "Todas las mesas" and "Ver más" with it, calls only its own callback, and is the only selected item when `ExpressSale` is selected.
+
 ## [0.1.82] - 2026-11-12
 ### Fixed
 - **AmountBottomBar**: Tapping the amounts before `paidAmount` arrived or changed left the Show/Hide toggle stuck once the new amount showed up. The tap detector now restarts when `paidAmount` or `initialPaidAmountExpanded` changes, so it toggles the current expanded state. Public API, semantics and test tags are unchanged.

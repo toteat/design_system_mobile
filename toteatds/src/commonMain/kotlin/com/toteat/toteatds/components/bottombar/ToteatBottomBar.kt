@@ -21,12 +21,14 @@ import com.toteat.toteatds.theme.ToteatTheme
 import com.toteat.toteatds.utils.setTestTag
 import designsystemmobile.toteatds.generated.resources.Res
 import designsystemmobile.toteatds.generated.resources.bottom_bar_all_tables
+import designsystemmobile.toteatds.generated.resources.bottom_bar_express_sale
 import designsystemmobile.toteatds.generated.resources.bottom_bar_main_description
 import designsystemmobile.toteatds.generated.resources.bottom_bar_my_tables
 import designsystemmobile.toteatds.generated.resources.bottom_bar_view_more
 import designsystemmobile.toteatds.generated.resources.chip_not_selected
 import designsystemmobile.toteatds.generated.resources.chip_selected
 import designsystemmobile.toteatds.generated.resources.icon_room
+import designsystemmobile.toteatds.generated.resources.icon_split_bill
 import designsystemmobile.toteatds.generated.resources.icon_stroke_minus_plus
 import designsystemmobile.toteatds.generated.resources.icon_table
 import org.jetbrains.compose.resources.DrawableResource
@@ -45,12 +47,21 @@ sealed class ToteatBottomBarButtonType(
     object AllTables :
         ToteatBottomBarButtonType(Res.drawable.icon_room, Res.string.bottom_bar_all_tables)
 
+    object ExpressSale :
+        ToteatBottomBarButtonType(Res.drawable.icon_split_bill, Res.string.bottom_bar_express_sale)
+
     object ViewMore : ToteatBottomBarButtonType(
         Res.drawable.icon_stroke_minus_plus,
         Res.string.bottom_bar_view_more
     )
 }
 
+/**
+ * Main bottom navigation bar.
+ *
+ * The "Venta express" item is shown, between "Todas las mesas" and "Ver más", only when
+ * [onExpressSaleClick] is not null. Its test tag is `${testTag}_express_sale`.
+ */
 @Composable
 fun ToteatBottomBar(
     selectedType: ToteatBottomBarButtonType,
@@ -58,11 +69,13 @@ fun ToteatBottomBar(
     onAllTablesClick: () -> Unit,
     onMoreClick: () -> Unit,
     modifier: Modifier = Modifier,
-    testTag: String = ""
+    testTag: String = "",
+    onExpressSaleClick: (() -> Unit)? = null
 ) {
     // Cache string resources (these don't change)
     val tablesText = stringResource(ToteatBottomBarButtonType.Tables.textRes)
     val allTablesText = stringResource(ToteatBottomBarButtonType.AllTables.textRes)
+    val expressSaleText = stringResource(ToteatBottomBarButtonType.ExpressSale.textRes)
     val viewMoreText = stringResource(ToteatBottomBarButtonType.ViewMore.textRes)
     val selectedText = stringResource(Res.string.chip_selected)
     val notSelectedText = stringResource(Res.string.chip_not_selected)
@@ -71,6 +84,7 @@ fun ToteatBottomBar(
     // Cache icons to avoid repeated vectorResource calls
     val tablesIcon = vectorResource(ToteatBottomBarButtonType.Tables.iconRes)
     val allTablesIcon = vectorResource(ToteatBottomBarButtonType.AllTables.iconRes)
+    val expressSaleIcon = vectorResource(ToteatBottomBarButtonType.ExpressSale.iconRes)
     val viewMoreIcon = vectorResource(ToteatBottomBarButtonType.ViewMore.iconRes)
 
     // Get color scheme (already cached by MaterialTheme)
@@ -92,6 +106,10 @@ fun ToteatBottomBar(
 
     val allTablesDescription = remember(allTablesText, selectedType, selectedText, notSelectedText) {
         "$allTablesText, ${if (selectedType == ToteatBottomBarButtonType.AllTables) selectedText else notSelectedText}"
+    }
+
+    val expressSaleDescription = remember(expressSaleText, selectedType, selectedText, notSelectedText) {
+        "$expressSaleText, ${if (selectedType == ToteatBottomBarButtonType.ExpressSale) selectedText else notSelectedText}"
     }
 
     val viewMoreDescription = remember(viewMoreText, selectedType, selectedText, notSelectedText) {
@@ -160,6 +178,30 @@ fun ToteatBottomBar(
                 }.then(if (testTag.isNotEmpty()) Modifier.setTestTag("${testTag}_all_tables") else Modifier)
             )
 
+            if (onExpressSaleClick != null) {
+                NavigationBarItem(
+                    selected = selectedType == ToteatBottomBarButtonType.ExpressSale,
+                    onClick = onExpressSaleClick,
+                    icon = {
+                        Icon(
+                            imageVector = expressSaleIcon,
+                            contentDescription = null
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = expressSaleText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    colors = itemColors,
+                    modifier = Modifier.semantics {
+                        contentDescription = expressSaleDescription
+                    }.then(if (testTag.isNotEmpty()) Modifier.setTestTag("${testTag}_express_sale") else Modifier)
+                )
+            }
+
             NavigationBarItem(
                 selected = selectedType == ToteatBottomBarButtonType.ViewMore,
                 onClick = onMoreClick,
@@ -200,6 +242,26 @@ private fun ToteatBottomBarPreview() {
             onMyTablesClick = { selectedState.value = ToteatBottomBarButtonType.Tables },
             onAllTablesClick = { selectedState.value = ToteatBottomBarButtonType.AllTables },
             onMoreClick = { selectedState.value = ToteatBottomBarButtonType.ViewMore }
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF)
+@Composable
+private fun ToteatBottomBarWithExpressSalePreview() {
+    ToteatTheme {
+        val selectedState = androidx.compose.runtime.remember {
+            androidx.compose.runtime.mutableStateOf<ToteatBottomBarButtonType>(
+                ToteatBottomBarButtonType.ExpressSale
+            )
+        }
+
+        ToteatBottomBar(
+            selectedType = selectedState.value,
+            onMyTablesClick = { selectedState.value = ToteatBottomBarButtonType.Tables },
+            onAllTablesClick = { selectedState.value = ToteatBottomBarButtonType.AllTables },
+            onMoreClick = { selectedState.value = ToteatBottomBarButtonType.ViewMore },
+            onExpressSaleClick = { selectedState.value = ToteatBottomBarButtonType.ExpressSale }
         )
     }
 }
