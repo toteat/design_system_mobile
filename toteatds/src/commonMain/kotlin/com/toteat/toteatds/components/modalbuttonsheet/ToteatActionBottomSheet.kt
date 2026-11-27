@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -44,7 +45,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.toteat.toteatds.theme.NeutralGray300
 import com.toteat.toteatds.theme.NeutralGray400
@@ -169,7 +169,7 @@ private fun DragHandle() {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ActionMenuContent(
+internal fun ActionMenuContent(
     actions: ImmutableList<ToteatActionConfig>,
     onDismissRequest: () -> Unit,
 ) {
@@ -204,6 +204,10 @@ private fun ActionMenuContent(
     Spacer(modifier = Modifier.height(12.dp))
 }
 
+/**
+ * Tile of one action with its label under it. The item is as wide as the tile or as the longest
+ * word of the label, whichever is wider, so the label wraps between words and is never truncated.
+ */
 @Composable
 private fun ActionMenuItem(
     actionConfig: ToteatActionConfig,
@@ -234,7 +238,7 @@ private fun ActionMenuItem(
 
     Column(
         modifier = Modifier
-            .width(TileSize),
+            .width(IntrinsicSize.Min),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Card(
@@ -289,9 +293,7 @@ private fun ActionMenuItem(
             text = label,
             style = MaterialTheme.typography.labelMedium,
             color = NeutralGray500,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
+            textAlign = TextAlign.Center
         )
     }
 }

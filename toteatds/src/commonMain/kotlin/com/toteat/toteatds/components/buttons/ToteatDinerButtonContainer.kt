@@ -18,7 +18,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.toteat.toteatds.theme.ToteatTheme
 import com.toteat.toteatds.utils.setTestTag
 import designsystemmobile.toteatds.generated.resources.Res
@@ -80,7 +83,7 @@ fun ToteatDinerButtonContainer(
                 contentDescription = containerDescription
             }
             .then(if (testTag.isNotEmpty()) Modifier.setTestTag(testTag) else Modifier),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        horizontalArrangement = Arrangement.spacedBy(dinerSpacing())
     ) {
         if (onAddClick != null) {
             item(key = "diner_add") {
@@ -211,3 +214,15 @@ private fun ToteatDinerButtonContainerPreview() {
 @Preview(widthDp = 360, fontScale = LargeFontScale)
 @Composable
 private fun ToteatDinerButtonContainerLargeFontPreview() = ToteatDinerButtonContainerPreview()
+
+private val DinerSpacing = 4.dp
+private val DinerSpacingFontReference = 8.sp
+
+/**
+ * Space between two diners: 4 dp at the default system font, plus what [DinerSpacingFontReference]
+ * gains with a larger font, so neighboring labels stay apart when they fill their buttons.
+ */
+@Composable
+private fun dinerSpacing(): Dp = with(LocalDensity.current) {
+    DinerSpacing + (DinerSpacingFontReference.toDp() - DinerSpacingFontReference.value.dp).coerceAtLeast(0.dp)
+}

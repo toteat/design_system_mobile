@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.86] - 2026-11-27
+### Changed
+- **ToteatPrimaryButton / ToteatSecondaryButton / ToteatTertiaryButton**: a label that fills the button no longer shrinks the trailing icon (at 200 % the ticket icon of "Imprimir boleta" was squeezed to a few pixels). The icons keep their size and the label wraps in the width they leave. Every size and state is pixel-identical at the default font size.
+- **ToteatCommentIconButton**: the badge keeps the size it has at the default system font, like the labels of `ToteatBottomBar`. Before, it grew upwards with the font and the top bar clipped it (at 200 % "NUEVO" lost its upper half). The button still announces the badge text to screen readers.
+- **ProductCard / ProductCardGroup / ProductCardGroupItem**: with a system font larger than the default, the description takes up to three lines instead of one (at 200 % "Unitario: $ 2.000" showed as "Unitario: $ 2.0…"). At the default font size it stays on one ellipsized line.
+- **ToteatActionBottomSheet**: an action label is never truncated nor broken inside a word (at 200 % "Configuración" and "Cambiar usuario" showed as "Configuraci…" and "Cambiar us…"). Each action is as wide as its 84 dp tile or as the longest word of its label, whichever is wider, and the actions wrap to another row when they don't fit. This also shows at the default font size: "Configuración" is 88 dp wide, so its item is 4 dp wider and the word stays whole.
+- **ToteatDinerButtonContainer**: the space between diners grows with the system font (4 dp at the default size, at least 8 dp at 200 %), so neighboring labels that fill their buttons no longer touch.
+- The buttons, the product cards, the diner container and the comment button are pixel-identical at the default font size (16 previews compared).
+
 ## [0.1.85] - 2026-11-27
 ### Changed
 - **ToteatButtonTable** (breaking): replaced by the table button the POS app uses in its tables grid, so the app can drop its own copy. New signature `ToteatButtonTable(tableName, waiterName, occupationTime, status: ButtonTableStatus, palette: TableButtonPalette, typography: TableButtonTypography, onClick, modifier, testTag, onClickLabel)`; `tableStatus` is now `status`, and `palette` and `typography` are required. New public `TableColors`, `TableButtonPalette`, `TableButtonTypography`, `rememberTableButtonPalette()` and `rememberTableButtonTypography()`, meant to be called once per screen, outside the lazy items. Look: 8 dp corners (was 4 dp), waiter and time lines start with "●" and "○" (were the `AccountCircle` and `Schedule` icons), a blank waiter shows "● -" and a blank time hides its line. The button is always enabled (it was disabled for available tables).

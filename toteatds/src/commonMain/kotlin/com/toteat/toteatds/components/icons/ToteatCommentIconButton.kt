@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
@@ -32,7 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.rememberTextMeasurer
 
 private val BadgeShape = RoundedCornerShape(50)
 private val BadgeHorizontalPadding = 6.dp
@@ -52,7 +52,7 @@ private val BadgeVerticalPadding = 1.dp
  * @param size Diameter of the circular container.
  * @param iconSize Size of the chat-bubble icon.
  * @param badgeText Optional short label (e.g. "Nuevo") drawn uppercase over the top-end corner of the
- * button. It does not change the size the button takes in its parent nor its touch area, does not
+ * button, at the size of the default system font. It does not change the size the button takes in its parent nor its touch area, does not
  * receive taps, and is appended to the button's accessible description. `null` hides it.
  * @param testTag Optional test tag for UI testing. Derived tags: `_badge`.
  */
@@ -99,10 +99,11 @@ fun ToteatCommentIconButton(
  * Pill label drawn over the top-end corner of [ToteatCommentIconButton].
  *
  * It reports a 0x0 size to its parent and draws its content ending at that point, so a wide label
- * never grows the button. The label is always shown whole on one line. Its bottom edge stays where
- * it sits at the default system font size: with a larger font the badge grows upwards and to the
- * start, so it never covers more of the icon. It is decorative for accessibility (the button already announces the text)
- * and has no pointer input, so taps on it fall through to the button underneath.
+ * never grows the button. The label is always shown whole on one line and keeps the size it has at
+ * the default system font: like the labels of a navigation bar, it does not grow with the system
+ * font, so it never rises out of the bar that holds the button nor covers more of the icon. It is
+ * decorative for accessibility (the button already announces the text) and has no pointer input,
+ * so taps on it fall through to the button underneath.
  */
 @Composable
 private fun CommentIconButtonBadge(
@@ -110,34 +111,29 @@ private fun CommentIconButtonBadge(
     modifier: Modifier = Modifier,
     testTag: String = ""
 ) {
-    val label = text.uppercase()
-    val style = MaterialTheme.typography.tagBold
-    val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val defaultHeightPx = remember(label, style, density, textMeasurer) {
-        val defaultDensity = Density(density = density.density, fontScale = 1f)
-        val textHeight = textMeasurer.measure(label, style, maxLines = 1, density = defaultDensity).size.height
-        textHeight + with(density) { BadgeVerticalPadding.roundToPx() } * 2
-    }
+    val defaultFontDensity = remember(density.density) { Density(density = density.density, fontScale = 1f) }
 
-    Text(
-        text = label,
-        style = style,
-        color = StatusTagVariant.Promotion.textColor,
-        maxLines = 1,
-        softWrap = false,
-        modifier = modifier
-            .layout { measurable, _ ->
-                val placeable = measurable.measure(Constraints())
-                layout(0, 0) {
-                    placeable.place(-placeable.width, defaultHeightPx - placeable.height)
+    CompositionLocalProvider(LocalDensity provides defaultFontDensity) {
+        Text(
+            text = text.uppercase(),
+            style = MaterialTheme.typography.tagBold,
+            color = StatusTagVariant.Promotion.textColor,
+            maxLines = 1,
+            softWrap = false,
+            modifier = modifier
+                .layout { measurable, _ ->
+                    val placeable = measurable.measure(Constraints())
+                    layout(0, 0) {
+                        placeable.place(-placeable.width, 0)
+                    }
                 }
-            }
-            .then(if (testTag.isNotEmpty()) Modifier.setTestTag(testTag) else Modifier)
-            .clearAndSetSemantics { }
-            .background(StatusTagVariant.Promotion.backgroundColor, BadgeShape)
-            .padding(horizontal = BadgeHorizontalPadding, vertical = BadgeVerticalPadding)
-    )
+                .then(if (testTag.isNotEmpty()) Modifier.setTestTag(testTag) else Modifier)
+                .clearAndSetSemantics { }
+                .background(StatusTagVariant.Promotion.backgroundColor, BadgeShape)
+                .padding(horizontal = BadgeHorizontalPadding, vertical = BadgeVerticalPadding)
+        )
+    }
 }
 
 @Composable

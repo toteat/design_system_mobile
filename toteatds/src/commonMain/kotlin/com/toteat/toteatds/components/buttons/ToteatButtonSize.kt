@@ -4,6 +4,7 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ButtonDefaults
@@ -203,10 +204,11 @@ private const val ButtonLabelMaxLines = 3
 
 /**
  * Content of the pill buttons. The text wraps, centered, up to [ButtonLabelMaxLines] lines, and
- * reports its height through [onTextHeight] so the button can grow.
+ * reports its height through [onTextHeight] so the button can grow. The icons keep their size: a
+ * label that fills the button wraps in the width they leave.
  */
 @Composable
-internal fun ToteatButtonContent(
+internal fun RowScope.ToteatButtonContent(
     text: String?,
     leadingIcon: @Composable (() -> Unit)?,
     trailingIcon: @Composable (() -> Unit)?,
@@ -225,6 +227,7 @@ internal fun ToteatButtonContent(
             textAlign = TextAlign.Center,
             maxLines = ButtonLabelMaxLines,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
             onTextLayout = { onTextHeight(ceil(it.multiParagraph.height).toInt()) }
         )
     }

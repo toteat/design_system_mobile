@@ -1,9 +1,12 @@
 package com.toteat.toteatds.components.buttons
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
@@ -11,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import com.toteat.toteatds.components.NarrowPhone
 import com.toteat.toteatds.components.assertShowsWholeText
 import com.toteat.toteatds.testutil.LargestAndroidFontScale
@@ -48,5 +52,41 @@ class ToteatButtonsLargeFontTest {
         }
 
         assertEquals(3, onNodeWithText("Imprimir cuenta", useUnmergedTree = true).textLayout().lineCount)
+    }
+
+    @Test
+    fun aLabelThatFillsTheButtonLeavesTheTrailingIconItsSize() = runComposeUiTest {
+        setContent {
+            NarrowPhone(LargestAndroidFontScale) {
+                ToteatSecondaryButton(
+                    onClick = {},
+                    text = "Imprimir boleta",
+                    modifier = Modifier.width(220.dp),
+                    trailingIcon = { Box(Modifier.size(18.dp).testTag("icon")) }
+                )
+            }
+        }
+
+        val icon = onNodeWithTag("icon", useUnmergedTree = true).getBoundsInRoot()
+
+        assertEquals(18.dp, icon.width, "trailing icon width")
+        assertEquals(18.dp, icon.height, "trailing icon height")
+        onNodeWithText("Imprimir boleta", useUnmergedTree = true).assertShowsWholeText("Imprimir boleta")
+    }
+
+    @Test
+    fun aLabelThatFillsTheButtonLeavesTheLeadingIconItsSize() = runComposeUiTest {
+        setContent {
+            NarrowPhone(LargestAndroidFontScale) {
+                ToteatPrimaryButton(
+                    onClick = {},
+                    text = "Imprimir boleta",
+                    modifier = Modifier.width(220.dp),
+                    leadingIcon = { Box(Modifier.size(18.dp).testTag("icon")) }
+                )
+            }
+        }
+
+        assertEquals(18.dp, onNodeWithTag("icon", useUnmergedTree = true).getBoundsInRoot().width)
     }
 }

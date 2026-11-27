@@ -28,35 +28,17 @@ private const val LongRestaurant = "Restaurante con nombre muy largo"
 class TopBarAndBadgeLargeFontTest {
 
     @Test
-    fun commentBadgeShowsItsWholeTextAndKeepsItsBottomEdgeAtTheLargestAndroidFont() = runComposeUiTest {
-        var defaultWidth = 0.dp
-        var defaultBottom = 0.dp
-        var largeWidth = 0.dp
-        var largeBottom = 0.dp
-        var buttonTop = 0.dp
-
+    fun commentBadgeKeepsItsSizeAndStaysInsideTheButtonTopAtTheLargestAndroidFont() = runComposeUiTest {
         setContent { NarrowPhone { ToteatCommentIconButton(onClick = {}, badgeText = "Nuevo", testTag = "chat") } }
-        onNodeWithTag("toteat:id/chat_badge", useUnmergedTree = true).getBoundsInRoot().let {
-            defaultWidth = it.width
-            defaultBottom = it.bottom
-        }
-        buttonTop = onNodeWithTag("toteat:id/chat").getBoundsInRoot().top
+        val defaultBadge = onNodeWithTag("toteat:id/chat_badge", useUnmergedTree = true).getBoundsInRoot()
 
         setContent {
             NarrowPhone(LargestAndroidFontScale) { ToteatCommentIconButton(onClick = {}, badgeText = "Nuevo", testTag = "chat") }
         }
-        onNodeWithTag("toteat:id/chat_badge", useUnmergedTree = true).getBoundsInRoot().let {
-            largeWidth = it.width
-            largeBottom = it.bottom
-        }
+        val largeBadge = onNodeWithTag("toteat:id/chat_badge", useUnmergedTree = true).getBoundsInRoot()
 
-        assertTrue(largeWidth > defaultWidth * 1.7f, "badge width is $largeWidth at 200 % and $defaultWidth at 100 %")
-        assertEquals(
-            (defaultBottom - buttonTop).value,
-            (largeBottom - onNodeWithTag("toteat:id/chat").getBoundsInRoot().top).value,
-            0.5f,
-            "the badge covers more of the button"
-        )
+        assertEquals(defaultBadge, largeBadge, "the badge changes with the system font")
+        assertTrue(largeBadge.top >= 0.dp, "the badge rises above the button's touch area, where a bar clips it")
     }
 
     @Test

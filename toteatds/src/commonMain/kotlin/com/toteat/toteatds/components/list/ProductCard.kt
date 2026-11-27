@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.toteat.toteatds.theme.BlueLight
 import com.toteat.toteatds.theme.BlueNormal
@@ -101,6 +102,8 @@ enum class ProductCardAction {
     DELETE,
     EDIT
 }
+
+private const val DescriptionLargeFontMaxLines = 3
 
 private val ProductCardDeleteIconSize = 12.dp
 private val ProductCardEditIconSize = 16.dp
@@ -353,7 +356,9 @@ fun ProductCardGroup(
 
 /**
  * Content of one product row. The name is never truncated: it wraps and the row grows taller
- * (62 dp minimum). The price stays whole on one line, and the description is ellipsized.
+ * (62 dp minimum). The price stays whole on one line. The description takes one line and is
+ * ellipsized; with a system font larger than the default it takes up to
+ * [DescriptionLargeFontMaxLines] lines, so a short one such as a unit price stays whole.
  */
 @Composable
 private fun ProductCardRow(
@@ -369,6 +374,7 @@ private fun ProductCardRow(
     modifier: Modifier = Modifier,
     testTag: String = ""
 ) {
+    val descriptionMaxLines = if (LocalDensity.current.fontScale > 1f) DescriptionLargeFontMaxLines else 1
     val statusLabel = stringResource(status.statusRes)
     val cardDescription = stringResource(
         Res.string.product_card_description,
@@ -425,7 +431,7 @@ private fun ProductCardRow(
                     text = it,
                     style = MaterialTheme.typography.bodyMediumRegular,
                     color = NeutralGray400,
-                    maxLines = 1,
+                    maxLines = descriptionMaxLines,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.then(
                         if (testTag.isNotEmpty()) Modifier.setTestTag("${testTag}_description") else Modifier
