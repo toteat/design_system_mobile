@@ -3,7 +3,6 @@ package com.toteat.toteatds.components.buttons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -21,6 +20,7 @@ import com.toteat.toteatds.theme.NeutralGray400
 import com.toteat.toteatds.theme.NeutralGray500
 import com.toteat.toteatds.theme.SecondaryNormal
 import com.toteat.toteatds.utils.setTestTag
+import androidx.compose.ui.platform.LocalDensity
 
 private val ButtonShape = RoundedCornerShape(50)
 
@@ -80,13 +80,14 @@ internal fun SecondaryButtonImpl(
     previewState: ToteatButtonState?
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val heightState = remember { ToteatButtonHeightState() }
     val state = toteatButtonState(enabled, interactionSource, previewState)
     val colors = secondaryButtonColors(size, state)
 
     Button(
         onClick = onClick,
         modifier = modifier
-            .height(size.height)
+            .then(heightState.modifier(size, contentPadding, LocalDensity.current))
             .then(if (testTag.isNotEmpty()) Modifier.setTestTag(testTag) else Modifier)
             .semantics {
                 if (contentDescription != null) {
@@ -113,7 +114,8 @@ internal fun SecondaryButtonImpl(
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
             textStyle = size.textStyle(),
-            gap = size.contentGap(ToteatButtonKind.Secondary)
+            gap = size.contentGap(ToteatButtonKind.Secondary),
+            onTextHeight = heightState.onTextHeight
         )
     }
 }

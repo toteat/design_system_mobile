@@ -59,7 +59,8 @@ import com.toteat.toteatds.components.icons.ToteatCommentIconButton
 import com.toteat.toteatds.components.topbar.ToteatTopBar
 import com.toteat.toteatds.theme.ToteatTheme
 import com.toteat.toteatds.utils.setTestTag
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 /** Default maximum width of the tooltip bubble. The bubble wraps its content up to this width. */
 val ToteatTooltipDefaultMaxWidth = 280.dp
@@ -405,3 +406,7 @@ private fun ToteatTooltipBoxPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatTooltipBoxLargeFontPreview() = ToteatTooltipBoxPreview()

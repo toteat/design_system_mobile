@@ -82,7 +82,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 // Figma "comensal - genérico" (Toteat Go, 23838:22702).
 private val HeaderHeight = 36.dp
@@ -801,3 +802,7 @@ private fun ToteatDinerConsumptionCardPartiallyPaidPreview() {
         )
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatDinerConsumptionListLargeFontPreview() = ToteatDinerConsumptionListPreview()

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
@@ -27,7 +26,9 @@ import com.toteat.toteatds.theme.PrimaryNormal
 import com.toteat.toteatds.theme.SecondaryNormal
 import com.toteat.toteatds.theme.ToteatTheme
 import com.toteat.toteatds.utils.setTestTag
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
+import androidx.compose.ui.platform.LocalDensity
 
 private val ButtonShape = RoundedCornerShape(50)
 
@@ -90,6 +91,7 @@ internal fun TertiaryButtonImpl(
     previewState: ToteatButtonState?
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val heightState = remember { ToteatButtonHeightState() }
     val state = toteatButtonState(enabled, interactionSource, previewState)
     val isDefaultSize = size == ToteatButtonSize.Default
     val colors = tertiaryButtonColors(size, state)
@@ -98,7 +100,7 @@ internal fun TertiaryButtonImpl(
     OutlinedButton(
         onClick = onClick,
         modifier = modifier
-            .height(size.height)
+            .then(heightState.modifier(size, contentPadding, LocalDensity.current))
             .then(
                 if (isDefaultSize) Modifier else Modifier.outsidePillBorder(size.tertiaryBorderWidth, borderColor)
             )
@@ -136,7 +138,8 @@ internal fun TertiaryButtonImpl(
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
             textStyle = size.textStyle(),
-            gap = size.contentGap(ToteatButtonKind.Tertiary)
+            gap = size.contentGap(ToteatButtonKind.Tertiary),
+            onTextHeight = heightState.onTextHeight
         )
     }
 }
@@ -188,3 +191,7 @@ private fun ToteatButtonsTrailingLambdaPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatButtonsTrailingLambdaLargeFontPreview() = ToteatButtonsTrailingLambdaPreview()

@@ -20,7 +20,8 @@ import designsystemmobile.toteatds.generated.resources.login_topbar_semantic_lab
 import designsystemmobile.toteatds.generated.resources.menu_open_description
 import designsystemmobile.toteatds.generated.resources.toteat_logo_description
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 @Composable
 fun LoginTopBar(
@@ -58,3 +59,7 @@ private fun LoginTopBarPreview() {
         )
     }
 }
+
+@Preview(fontScale = LargeFontScale)
+@Composable
+private fun LoginTopBarLargeFontPreview() = LoginTopBarPreview()

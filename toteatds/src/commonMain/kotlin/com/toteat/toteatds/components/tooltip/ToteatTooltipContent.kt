@@ -29,7 +29,8 @@ import com.toteat.toteatds.utils.setTestTag
 import designsystemmobile.toteatds.generated.resources.Res
 import designsystemmobile.toteatds.generated.resources.tooltip_close_description
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 /**
  * Standard content of a [ToteatTooltipBox] bubble: a bold title, a message below and a close button
@@ -116,3 +117,7 @@ private fun ToteatTooltipContentPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatTooltipContentLargeFontPreview() = ToteatTooltipContentPreview()

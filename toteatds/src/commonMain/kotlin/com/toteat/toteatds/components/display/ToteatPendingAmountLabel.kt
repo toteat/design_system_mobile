@@ -2,9 +2,7 @@ package com.toteat.toteatds.components.display
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -16,7 +14,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.toteat.toteatds.theme.TertiaryMuted
 import com.toteat.toteatds.theme.TertiarySurface
@@ -26,7 +23,10 @@ import designsystemmobile.toteatds.generated.resources.Res
 import designsystemmobile.toteatds.generated.resources.pending_amount_description
 import designsystemmobile.toteatds.generated.resources.pending_amount_label
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.FlowRow
 
 private val PendingAmountLabelShape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
 private val PendingAmountLabelHeight = 44.dp
@@ -36,6 +36,9 @@ private val PendingAmountLabelHeight = 44.dp
  *
  * Sits on a tertiary cream surface with top-rounded corners so it can be stacked above
  * an action button or [com.toteat.toteatds.components.bottombar.AmountBottomBar].
+ *
+ * Layout: at least 44 dp tall. The amount always stays whole on one line. When the label doesn't
+ * fit beside it, the amount moves to the next line and the label wraps, and the banner grows.
  *
  * @param amount The formatted amount to display (e.g. "$ 32.780").
  * @param modifier Modifier applied to the root container.
@@ -51,33 +54,31 @@ fun ToteatPendingAmountLabel(
 ) {
     val accessibilityDescription = stringResource(Res.string.pending_amount_description, label, amount)
 
-    Row(
+    FlowRow(
         modifier = modifier
             .fillMaxWidth()
-            .height(PendingAmountLabelHeight)
+            .heightIn(min = PendingAmountLabelHeight)
             .background(TertiarySurface)
             .padding(horizontal = 16.dp)
             .semantics { contentDescription = accessibilityDescription }
             .then(if (testTag.isNotEmpty()) Modifier.setTestTag(testTag) else Modifier),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.End
+        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+        verticalArrangement = Arrangement.Center,
+        itemVerticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = TertiaryMuted,
-            textAlign = TextAlign.End,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            textAlign = TextAlign.End
         )
         Text(
             text = amount,
-            modifier = Modifier.padding(start = 12.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = TertiaryMuted,
             textAlign = TextAlign.End,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            softWrap = false
         )
     }
 }
@@ -100,3 +101,7 @@ private fun ToteatPendingAmountLabelCustomLabelPreview() {
         )
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatPendingAmountLabelLargeFontPreview() = ToteatPendingAmountLabelPreview()

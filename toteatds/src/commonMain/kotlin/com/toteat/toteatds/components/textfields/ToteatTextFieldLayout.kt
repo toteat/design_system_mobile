@@ -29,16 +29,40 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.toteat.toteatds.theme.extended
 import com.toteat.toteatds.utils.setTestTag
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 
 /** Height shared by every single-line Toteat text field, and minimum height of the multiline ones. */
 val DefaultTextFieldMinHeight = 50.dp
+
+/**
+ * Height of a single-line field box: [minHeight] at the default system font size, plus whatever a
+ * line of text gains with a larger one. The box keeps this exact height, so a tall trailing
+ * control still can't stretch it, but large system fonts aren't cut.
+ */
+@Composable
+private fun rememberSingleLineFieldHeight(minHeight: Dp): Dp {
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val tallestTextStyle = MaterialTheme.typography.headlineMedium
+    return remember(minHeight, tallestTextStyle, density, textMeasurer) {
+        val defaultDensity = Density(density = density.density, fontScale = 1f)
+        val lineHeightPx = textMeasurer.measure("Ag", tallestTextStyle, maxLines = 1, density = density).size.height
+        val defaultLineHeightPx =
+            textMeasurer.measure("Ag", tallestTextStyle, maxLines = 1, density = defaultDensity).size.height
+        val extraPx = (lineHeightPx - defaultLineHeightPx).coerceAtLeast(0)
+        with(density) { minHeight + extraPx.toDp() }
+    }
+}
 
 /** Corner shape shared by every Toteat text field. */
 val DefaultTextFieldShape = RoundedCornerShape(8.dp)
 
 /**
  * @param minHeight With [growsWithContent] `false` (default) this is the exact height of the field
- * box; with `true` it is only its minimum.
+ * box, unless one line of text with the system font size needs more; with `true` it is only its
+ * minimum.
  * @param growsWithContent When `false` (default) the field box keeps [minHeight] no matter how tall
  * its content measures, which is what the single-line fields need: a trailing control taller than
  * the box — the 48.dp touch target of the password toggle, for instance — must not stretch it. When
@@ -70,9 +94,11 @@ fun ToteatTextFieldLayout(
         currentOnFocusChange(isFocused)
     }
 
+    val singleLineHeight = rememberSingleLineFieldHeight(minHeight)
+
     val textFieldStyleModifier = Modifier
         .fillMaxWidth()
-        .then(if (growsWithContent) Modifier.heightIn(min = minHeight) else Modifier.height(minHeight))
+        .then(if (growsWithContent) Modifier.heightIn(min = minHeight) else Modifier.height(singleLineHeight))
         .background(
             color = when {
                 !enabled -> MaterialTheme.colorScheme.outline.copy(alpha = 0.12f)

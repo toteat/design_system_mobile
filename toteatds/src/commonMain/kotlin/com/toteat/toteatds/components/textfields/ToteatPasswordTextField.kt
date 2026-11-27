@@ -30,7 +30,9 @@ import com.toteat.toteatds.components.icons.VisibilityToggleIcon
 import com.toteat.toteatds.theme.ToteatTheme
 import com.toteat.toteatds.theme.extended
 import com.toteat.toteatds.theme.headingMediumRegular
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun ToteatPasswordTextField(
@@ -83,7 +85,9 @@ fun ToteatPasswordTextField(
                             Text(
                                 text = placeHolder,
                                 color = MaterialTheme.colorScheme.extended.neutral400,
-                                style = MaterialTheme.typography.headingMediumRegular
+                                style = MaterialTheme.typography.headingMediumRegular,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                         innerBox()
@@ -170,3 +174,7 @@ private fun ToteatPasswordTextFieldPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatPasswordTextFieldLargeFontPreview() = ToteatPasswordTextFieldPreview()

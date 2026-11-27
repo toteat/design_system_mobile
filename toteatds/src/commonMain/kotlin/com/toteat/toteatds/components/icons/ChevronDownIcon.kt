@@ -13,7 +13,8 @@ import com.toteat.toteatds.utils.setTestTag
 import designsystemmobile.toteatds.generated.resources.Res
 import designsystemmobile.toteatds.generated.resources.icon_chevron_down
 import org.jetbrains.compose.resources.vectorResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 /**
  * Chevron de trazo fino que apunta hacia abajo. Es decorativo: no tiene descripción
@@ -43,3 +44,7 @@ private fun ChevronDownIconPreview() {
         ChevronDownIcon()
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ChevronDownIconLargeFontPreview() = ChevronDownIconPreview()

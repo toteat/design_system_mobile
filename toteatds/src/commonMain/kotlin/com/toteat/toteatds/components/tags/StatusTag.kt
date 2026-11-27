@@ -28,7 +28,8 @@ import com.toteat.toteatds.utils.setTestTag
 import designsystemmobile.toteatds.generated.resources.Res
 import designsystemmobile.toteatds.generated.resources.status_tag_description
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 @Composable
 fun StatusTag(
@@ -118,3 +119,7 @@ private fun StatusTagVariantPreview() {
         }
     }
 }
+
+@Preview(fontScale = LargeFontScale)
+@Composable
+private fun StatusTagVariantLargeFontPreview() = StatusTagVariantPreview()

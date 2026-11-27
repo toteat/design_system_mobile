@@ -22,7 +22,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.toteat.toteatds.theme.ToteatTheme
 import com.toteat.toteatds.utils.setTestTag
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 // Mismo gris que el skeleton original de la app, para que se vea igual.
 private val SkeletonColor = Color.LightGray
@@ -71,3 +72,7 @@ private fun ToteatSkeletonBlockPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatSkeletonBlockLargeFontPreview() = ToteatSkeletonBlockPreview()

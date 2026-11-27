@@ -64,10 +64,11 @@ import designsystemmobile.toteatds.generated.resources.product_card_view_all_ite
 import designsystemmobile.toteatds.generated.resources.product_card_view_less_items
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.vectorResource
+import com.toteat.toteatds.utils.LargeFontScale
 
 private val ProductCardCornerRadius = 14.dp
 private val ProductCardShape = RoundedCornerShape(ProductCardCornerRadius)
@@ -350,6 +351,10 @@ fun ProductCardGroup(
     }
 }
 
+/**
+ * Content of one product row. The name is never truncated: it wraps and the row grows taller
+ * (62 dp minimum). The price stays whole on one line, and the description is ellipsized.
+ */
 @Composable
 private fun ProductCardRow(
     name: String,
@@ -409,8 +414,6 @@ private fun ProductCardRow(
                 text = name,
                 style = MaterialTheme.typography.bodyLarge,
                 color = NeutralGray500,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.then(
                     if (testTag.isNotEmpty()) Modifier.setTestTag("${testTag}_name") else Modifier
                 )
@@ -436,7 +439,7 @@ private fun ProductCardRow(
             style = MaterialTheme.typography.bodyLarge,
             color = NeutralGray500,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            softWrap = false,
             modifier = Modifier.then(
                 if (testTag.isNotEmpty()) Modifier.setTestTag("${testTag}_price") else Modifier
             )
@@ -728,3 +731,7 @@ private fun ProductCardGroupedWithFooterPreview() {
         )
     }
 }
+
+@Preview(fontScale = LargeFontScale)
+@Composable
+private fun ProductCardGroupedLargeFontPreview() = ProductCardGroupedPreview()

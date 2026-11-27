@@ -31,7 +31,8 @@ import designsystemmobile.toteatds.generated.resources.grouped_list_description
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 @Composable
 fun GroupedListItem(
@@ -245,3 +246,7 @@ fun GroupedListPreview() {
         )
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun GroupedListItemSingleLargeFontPreview() = GroupedListItemSinglePreview()

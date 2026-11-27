@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CardDefaults
@@ -34,8 +33,18 @@ import com.toteat.toteatds.utils.setTestTag
 import designsystemmobile.toteatds.generated.resources.Res
 import designsystemmobile.toteatds.generated.resources.rectangle_button_description
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
+/**
+ * Full-width payment option with an [icon], a [title] and a [subTitle].
+ *
+ * Layout: as tall as its content, so the title and the subtitle are never cut with large system
+ * fonts or long texts.
+ *
+ * Semantics: a button described as "<title>, <subTitle>". With a non-blank [testTag], the card is
+ * tagged [testTag] and its texts `${testTag}_title` and `${testTag}_subtitle`.
+ */
 @Composable
 fun ToteatRectangleButton(
     title: String,
@@ -55,7 +64,6 @@ fun ToteatRectangleButton(
     OutlinedCard(
         onClick = onClick,
         modifier = modifier
-            .heightIn(max = 128.dp)
             .fillMaxWidth()
             .semantics {
                 contentDescription = description
@@ -116,3 +124,7 @@ private fun ToteatRectangleButtonPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatRectangleButtonLargeFontPreview() = ToteatRectangleButtonPreview()

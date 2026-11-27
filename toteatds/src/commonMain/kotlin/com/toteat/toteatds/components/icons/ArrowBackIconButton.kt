@@ -27,7 +27,8 @@ import com.toteat.toteatds.utils.setTestTag
 import designsystemmobile.toteatds.generated.resources.Res
 import designsystemmobile.toteatds.generated.resources.icon_arrow_back
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 private val DefaultArrowBackSize = CircularIconButtonSize
 private val DefaultArrowBackIconSize = CircularIconButtonIconSize
@@ -117,3 +118,7 @@ private fun ArrowBackIconButtonPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ArrowBackIconButtonLargeFontPreview() = ArrowBackIconButtonPreview()

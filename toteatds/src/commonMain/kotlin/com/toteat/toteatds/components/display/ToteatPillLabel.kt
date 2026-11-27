@@ -3,8 +3,6 @@ package com.toteat.toteatds.components.display
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,7 +16,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.toteat.toteatds.theme.NeutralGray100
 import com.toteat.toteatds.theme.NeutralGray200
@@ -29,13 +26,24 @@ import designsystemmobile.toteatds.generated.resources.Res
 import designsystemmobile.toteatds.generated.resources.credit_card_icon
 import designsystemmobile.toteatds.generated.resources.icon_split_bill
 import org.jetbrains.compose.resources.vectorResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.Layout
+import androidx.compose.foundation.layout.fillMaxWidth
 
 private val PillShape = RoundedCornerShape(30)
 private val PillHeight = 44.dp
+private val PillIconGap = 8.dp
+private val PillVerticalPadding = 8.dp
 
 /**
  * Non-interactive pill-shaped label with optional trailing icon.
+ *
+ * Layout: at least 44 dp tall. The text is centered in the pill and never truncated: it wraps and
+ * the pill grows taller. With a trailing icon, the text keeps the icon's width plus 8 dp free on
+ * both sides, so it stays centered and never runs under the icon.
  *
  * @param text The label text.
  * @param modifier Modifier applied to the root container.
@@ -49,30 +57,42 @@ fun ToteatPillLabel(
     trailingIcon: @Composable (() -> Unit)? = { DefaultPillLabelIcon() },
     testTag: String = ""
 ) {
-    Box(
+    Layout(
+        content = {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyLarge,
+                color = NeutralGray500,
+                textAlign = TextAlign.Center
+            )
+            if (trailingIcon != null) {
+                Box { trailingIcon() }
+            }
+        },
         modifier = modifier
             .fillMaxWidth()
-            .height(PillHeight)
+            .heightIn(min = PillHeight)
             .clip(PillShape)
             .background(NeutralGray100)
             .border(1.dp, NeutralGray200, PillShape)
             .padding(horizontal = 20.dp)
             .semantics { contentDescription = text }
             .then(if (testTag.isNotEmpty()) Modifier.setTestTag(testTag) else Modifier)
-    ) {
-        Text(
-            text = text,
-            modifier = Modifier.fillMaxWidth().align(Alignment.Center),
-            style = MaterialTheme.typography.bodyLarge,
-            color = NeutralGray500,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        if (trailingIcon != null) {
-            Box(modifier = Modifier.align(Alignment.CenterEnd)) {
-                trailingIcon()
-            }
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val icon = measurables.getOrNull(1)?.measure(loose)
+        val reserved = if (icon != null) icon.width + PillIconGap.roundToPx() else 0
+        val textWidth = (constraints.maxWidth - reserved * 2).coerceAtLeast(0)
+        val label = measurables[0].measure(Constraints(minWidth = textWidth, maxWidth = textWidth))
+        val contentHeight = maxOf(label.height + PillVerticalPadding.roundToPx() * 2, icon?.height ?: 0)
+        val height = contentHeight.coerceAtLeast(constraints.minHeight)
+
+        layout(constraints.maxWidth, height) {
+            label.placeRelative(reserved, Alignment.CenterVertically.align(label.height, height))
+            icon?.placeRelative(
+                constraints.maxWidth - icon.width,
+                Alignment.CenterVertically.align(icon.height, height)
+            )
         }
     }
 }
@@ -120,3 +140,7 @@ private fun ToteatPillLabelNoIconPreview() {
         ToteatPillLabel(text = "Título simple", trailingIcon = null)
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatPillLabelLargeFontPreview() = ToteatPillLabelPreview()

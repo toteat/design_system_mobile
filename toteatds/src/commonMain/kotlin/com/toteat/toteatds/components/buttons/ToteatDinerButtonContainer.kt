@@ -27,7 +27,8 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 /**
  * Horizontally scrollable row of [ToteatDinerButton]s for diner assignment.
@@ -206,3 +207,7 @@ private fun ToteatDinerButtonContainerPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatDinerButtonContainerLargeFontPreview() = ToteatDinerButtonContainerPreview()

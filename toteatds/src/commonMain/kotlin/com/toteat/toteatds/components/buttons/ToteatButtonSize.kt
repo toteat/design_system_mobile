@@ -22,10 +22,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.ceil
+import androidx.compose.ui.unit.Density
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.Stable
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Tamaño de [ToteatPrimaryButton], [ToteatSecondaryButton] y [ToteatTertiaryButton].
@@ -163,13 +170,49 @@ internal fun Modifier.outsidePillBorder(width: Dp, color: Color): Modifier = dra
     layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
 
+/**
+ * Height of a pill button: exactly [ToteatButtonSize.height] while its text fits, and at least
+ * that height when the text is taller (wrapped label or large system font), so it's never cut.
+ *
+ * The text reports its full height through [onTextHeight]. That height depends only on the text
+ * and the width it gets, not on the button's height, so the choice between both modes is stable.
+ */
+@Stable
+internal class ToteatButtonHeightState {
+    private var textHeightPx by mutableIntStateOf(0)
+
+    val onTextHeight: (Int) -> Unit = { height -> if (height != textHeightPx) textHeightPx = height }
+
+    fun modifier(size: ToteatButtonSize, contentPadding: PaddingValues, density: Density): Modifier {
+        val innerHeightPx = with(density) {
+            (size.height - contentPadding.calculateTopPadding() - contentPadding.calculateBottomPadding()).roundToPx()
+        }
+        return if (textHeightPx > innerHeightPx) {
+            Modifier.heightIn(min = size.height)
+        } else {
+            Modifier.height(size.height)
+        }
+    }
+}
+
+/**
+ * Lines a button label can take. Two or three words always fit; the cap only stops a button that
+ * was given almost no width from growing one letter per line.
+ */
+private const val ButtonLabelMaxLines = 3
+
+/**
+ * Content of the pill buttons. The text wraps, centered, up to [ButtonLabelMaxLines] lines, and
+ * reports its height through [onTextHeight] so the button can grow.
+ */
 @Composable
 internal fun ToteatButtonContent(
     text: String?,
     leadingIcon: @Composable (() -> Unit)?,
     trailingIcon: @Composable (() -> Unit)?,
     textStyle: TextStyle,
-    gap: Dp
+    gap: Dp,
+    onTextHeight: (Int) -> Unit
 ) {
     if (leadingIcon != null) {
         leadingIcon()
@@ -180,8 +223,9 @@ internal fun ToteatButtonContent(
             text = text,
             style = textStyle,
             textAlign = TextAlign.Center,
+            maxLines = ButtonLabelMaxLines,
             overflow = TextOverflow.Ellipsis,
-            maxLines = 1
+            onTextLayout = { onTextHeight(ceil(it.multiParagraph.height).toInt()) }
         )
     }
     if (trailingIcon != null) {

@@ -34,7 +34,9 @@ import com.toteat.toteatds.components.icons.StatusTrailingIcon
 import com.toteat.toteatds.theme.ToteatTheme
 import com.toteat.toteatds.theme.extended
 import com.toteat.toteatds.theme.headingMediumRegular
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * @param maxLength Tope de caracteres. `null` (default) no topa nada. Rechaza en la
@@ -117,7 +119,9 @@ fun ToteatTextField(
                             Text(
                                 text = placeHolder,
                                 color = MaterialTheme.colorScheme.extended.neutral400,
-                                style = MaterialTheme.typography.headingMediumRegular
+                                style = MaterialTheme.typography.headingMediumRegular,
+                                maxLines = if (singleLine) 1 else Int.MAX_VALUE,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                         innerBox()
@@ -221,3 +225,7 @@ private fun ToteatTextFieldMaxLengthPreview() {
         }
     }
 }
+
+@Preview(fontScale = LargeFontScale)
+@Composable
+private fun ToteatTextFieldLargeFontPreview() = ToteatTextFieldPreview()

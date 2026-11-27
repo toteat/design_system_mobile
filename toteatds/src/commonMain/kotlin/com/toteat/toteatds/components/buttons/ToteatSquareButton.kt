@@ -56,7 +56,8 @@ import designsystemmobile.toteatds.generated.resources.coming_soon
 import designsystemmobile.toteatds.generated.resources.square_button_description
 import designsystemmobile.toteatds.generated.resources.square_button_unavailable
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 /**
  * @param onDisabledClick Called when the card is tapped while [enabled] is `false`, so the app can
@@ -94,7 +95,7 @@ fun ToteatSquareButton(
     val spacerModifier = remember { Modifier.height(8.dp) }
 
     val cardModifier = modifier
-        .heightIn(min = 128.dp, max = 128.dp)
+        .heightIn(min = 128.dp)
         .width(150.dp)
         .semantics {
             contentDescription = if (comingSoon) "$description, $comingSoonText" else description
@@ -298,3 +299,7 @@ private fun ToteatSquareButtonPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatSquareButtonLargeFontPreview() = ToteatSquareButtonPreview()

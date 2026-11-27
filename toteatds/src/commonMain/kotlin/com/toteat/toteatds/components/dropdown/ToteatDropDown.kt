@@ -53,7 +53,8 @@ import designsystemmobile.toteatds.generated.resources.dropdown_select_placehold
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -391,3 +392,7 @@ private fun ToteatDropDownExpandedPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatDropDownLargeFontPreview() = ToteatDropDownPreview()

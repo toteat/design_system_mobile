@@ -26,7 +26,13 @@ import designsystemmobile.toteatds.generated.resources.icon_comment_badge_descri
 import designsystemmobile.toteatds.generated.resources.icon_comment_description
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
+import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 
 private val BadgeShape = RoundedCornerShape(50)
 private val BadgeHorizontalPadding = 6.dp
@@ -93,7 +99,9 @@ fun ToteatCommentIconButton(
  * Pill label drawn over the top-end corner of [ToteatCommentIconButton].
  *
  * It reports a 0x0 size to its parent and draws its content ending at that point, so a wide label
- * never grows the button. It is decorative for accessibility (the button already announces the text)
+ * never grows the button. The label is always shown whole on one line. Its bottom edge stays where
+ * it sits at the default system font size: with a larger font the badge grows upwards and to the
+ * start, so it never covers more of the icon. It is decorative for accessibility (the button already announces the text)
  * and has no pointer input, so taps on it fall through to the button underneath.
  */
 @Composable
@@ -102,20 +110,31 @@ private fun CommentIconButtonBadge(
     modifier: Modifier = Modifier,
     testTag: String = ""
 ) {
+    val label = text.uppercase()
+    val style = MaterialTheme.typography.tagBold
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val defaultHeightPx = remember(label, style, density, textMeasurer) {
+        val defaultDensity = Density(density = density.density, fontScale = 1f)
+        val textHeight = textMeasurer.measure(label, style, maxLines = 1, density = defaultDensity).size.height
+        textHeight + with(density) { BadgeVerticalPadding.roundToPx() } * 2
+    }
+
     Text(
-        text = text.uppercase(),
-        style = MaterialTheme.typography.tagBold,
+        text = label,
+        style = style,
         color = StatusTagVariant.Promotion.textColor,
         maxLines = 1,
+        softWrap = false,
         modifier = modifier
-            .layout { measurable, constraints ->
-                val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+            .layout { measurable, _ ->
+                val placeable = measurable.measure(Constraints())
                 layout(0, 0) {
-                    placeable.place(-placeable.width, 0)
+                    placeable.place(-placeable.width, defaultHeightPx - placeable.height)
                 }
             }
-            .clearAndSetSemantics { }
             .then(if (testTag.isNotEmpty()) Modifier.setTestTag(testTag) else Modifier)
+            .clearAndSetSemantics { }
             .background(StatusTagVariant.Promotion.backgroundColor, BadgeShape)
             .padding(horizontal = BadgeHorizontalPadding, vertical = BadgeVerticalPadding)
     )
@@ -164,3 +183,7 @@ private fun ToteatCommentIconButtonInTopBarPreview() {
         )
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatCommentIconButtonLargeFontPreview() = ToteatCommentIconButtonPreview()

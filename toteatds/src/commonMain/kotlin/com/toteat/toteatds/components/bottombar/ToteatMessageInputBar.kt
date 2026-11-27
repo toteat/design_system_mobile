@@ -21,7 +21,8 @@ import com.toteat.toteatds.utils.setTestTag
 import designsystemmobile.toteatds.generated.resources.Res
 import designsystemmobile.toteatds.generated.resources.message_input_placeholder
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 internal val MessageInputSpacing = 12.dp
 internal val MessageInputMinHeight = 72.dp
@@ -149,3 +150,7 @@ private fun ToteatMessageInputBarDisabledPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatMessageInputBarEmptyLargeFontPreview() = ToteatMessageInputBarEmptyPreview()

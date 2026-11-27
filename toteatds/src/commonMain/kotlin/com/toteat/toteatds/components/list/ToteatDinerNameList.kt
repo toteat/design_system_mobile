@@ -68,7 +68,9 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
+import androidx.compose.ui.text.input.KeyboardCapitalization
 
 // Figma "Identificar comensales" (Toteat Go, Abrir mesa, selector 23838:17199): 52 dp rows
 // (16 + 20 dp of Bold 11 at 1.8 line height + 16) 8 dp apart, 12 dp side padding, a 16 dp pencil
@@ -112,6 +114,9 @@ private const val DefaultDinerNameMaxLength = 50
  * back from `null` to the same row re-opens it after its name was confirmed (e.g. after an alert
  * for a repeated name).
  * @param maxNameLength Character cap for the name field, 50 by default. `null` caps nothing.
+ *
+ * Names start with a capital letter: the keyboard opens with capitals for each word, and the
+ * committed name always has its first letter in upper case, whatever keyboard or paste typed it.
  * Rejects typed and pasted text past the cap; a longer name already in [names] opens cut to it.
  * `<= 0` fails with `require`.
  */
@@ -210,7 +215,7 @@ private fun DinerNameRow(
     fun commit(state: TextFieldState) {
         if (committed) return
         committed = true
-        onCommit(state.text.toString().trim())
+        onCommit(state.text.toString().trim().replaceFirstChar { it.uppercase() })
     }
 
     val rowShape = MaterialTheme.shapes.large
@@ -348,7 +353,10 @@ private fun DinerNameTextField(
         textStyle = dinerNameTextStyle().copy(
             color = MaterialTheme.colorScheme.extended.neutral500
         ),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Words,
+            imeAction = ImeAction.Done
+        ),
         onKeyboardAction = KeyboardActionHandler { onCommit() },
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         modifier = Modifier
@@ -440,3 +448,7 @@ private fun ToteatDinerNameListNarrowPreview() {
         }
     }
 }
+
+@Preview(fontScale = LargeFontScale)
+@Composable
+private fun ToteatDinerNameListLargeFontPreview() = ToteatDinerNameListPreview()

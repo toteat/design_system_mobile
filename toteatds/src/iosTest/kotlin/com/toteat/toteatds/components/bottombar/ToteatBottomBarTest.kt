@@ -1,11 +1,9 @@
 package com.toteat.toteatds.components.bottombar
 
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -66,12 +64,7 @@ class ToteatBottomBarTest {
         assertTrue(expressSaleLeft < viewMoreLeft)
         onNodeWithTag(ExpressSaleTag)
             .assertIsNotSelected()
-            .assert(
-                SemanticsMatcher.expectValue(
-                    SemanticsProperties.ContentDescription,
-                    listOf("Venta express, no seleccionado")
-                )
-            )
+            .assertTextEquals("Venta express")
     }
 
     @Test
@@ -114,12 +107,7 @@ class ToteatBottomBarTest {
 
         onNodeWithTag(ExpressSaleTag)
             .assertIsSelected()
-            .assert(
-                SemanticsMatcher.expectValue(
-                    SemanticsProperties.ContentDescription,
-                    listOf("Venta express, seleccionado")
-                )
-            )
+            .assertTextEquals("Venta express")
         onNodeWithTag(TablesTag).assertIsNotSelected()
         onNodeWithTag(AllTablesTag).assertIsNotSelected()
         onNodeWithTag(ViewMoreTag).assertIsNotSelected()

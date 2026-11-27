@@ -14,7 +14,8 @@ import designsystemmobile.toteatds.generated.resources.Res
 import designsystemmobile.toteatds.generated.resources.restaurant_description
 import designsystemmobile.toteatds.generated.resources.topbar_semantic_label
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 @Composable
 fun CenterContentTopBar(
@@ -30,6 +31,7 @@ fun CenterContentTopBar(
     ToteatTopBar(
         modifier = modifier,
         semanticLabel = resolvedLabel,
+        centerFillsRemainingWidth = true,
         centerComponent = {
             content()
         },
@@ -37,6 +39,13 @@ fun CenterContentTopBar(
     )
 }
 
+/**
+ * Lines a name can take in the top bar. Two lines of the default font size fit in the 56 dp bar;
+ * with larger fonts the bar grows.
+ */
+private const val TopBarNameMaxLines = 2
+
+/** Restaurant name for the center of a top bar. It wraps to a second line before being ellipsized. */
 @Composable
 fun RestaurantNameTopBarItem(
     restaurantName: String,
@@ -49,12 +58,13 @@ fun RestaurantNameTopBarItem(
         modifier = modifier.semantics { contentDescription = description },
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSecondary,
-        maxLines = 1,
+        maxLines = TopBarNameMaxLines,
         overflow = TextOverflow.Ellipsis,
         textAlign = TextAlign.Center
     )
 }
 
+/** Process or screen title for the center of a top bar. It wraps to a second line before being ellipsized. */
 @Composable
 fun ProcessNameTopBarItem(
     processName: String,
@@ -68,7 +78,7 @@ fun ProcessNameTopBarItem(
         },
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSecondary,
-        maxLines = 1,
+        maxLines = TopBarNameMaxLines,
         overflow = TextOverflow.Ellipsis,
         textAlign = TextAlign.Center
     )
@@ -130,3 +140,7 @@ private fun CenterContentTopBarProcessLongNamePreview() {
         )
     }
 }
+
+@Preview(fontScale = LargeFontScale)
+@Composable
+private fun CenterContentTopBarRestaurantLongNameLargeFontPreview() = CenterContentTopBarRestaurantLongNamePreview()

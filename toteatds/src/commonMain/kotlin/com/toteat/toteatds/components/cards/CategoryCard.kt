@@ -5,7 +5,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -21,19 +20,31 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.toteat.toteatds.theme.extended
 import com.toteat.toteatds.utils.setTestTag
 import designsystemmobile.toteatds.generated.resources.Res
 import designsystemmobile.toteatds.generated.resources.category_card_description
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.heightIn
+import com.toteat.toteatds.utils.LargeFontScale
+import com.toteat.toteatds.theme.ToteatTheme
+import androidx.compose.ui.tooling.preview.Preview
 
 private val CardHeight = 72.dp
 private val CardWidth = 160.dp
 private val VerticalPadding = 12.dp
 private val HorizontalPadding = 8.dp
 
+/**
+ * Card of a menu category.
+ *
+ * Layout: 160 dp wide and at least 72 dp tall. The name is never truncated: it wraps and the card
+ * grows taller, so cards in a row can differ in height with long names or large system fonts.
+ *
+ * Semantics: a button described as "Categoría: <name>", or [contentDescription] when set. With a
+ * non-blank [testTag], the card is tagged [testTag] and the name `${testTag}_name`.
+ */
 @Composable
 fun ToteatCategoryCard(
     name: String,
@@ -60,7 +71,7 @@ fun ToteatCategoryCard(
         onClick = onClick,
         modifier = modifier
             .width(CardWidth)
-            .height(CardHeight)
+            .heightIn(min = CardHeight)
             .semantics {
                 this.contentDescription = description
                 this.role = Role.Button
@@ -83,10 +94,24 @@ fun ToteatCategoryCard(
                 style = MaterialTheme.typography.bodyLarge,
                 color = textColor,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
                 modifier = if (testTag.isNotEmpty()) Modifier.setTestTag("${testTag}_name") else Modifier
             )
         }
     }
 }
+
+@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF, widthDp = 360)
+@Composable
+private fun ToteatCategoryCardPreview() {
+    ToteatTheme {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ToteatCategoryCard(name = "Bebidas", onClick = {})
+            ToteatCategoryCard(name = "Bebidas sin alcohol y jugos naturales", onClick = {})
+            ToteatCategoryCard(name = "Deshabilitada", onClick = {}, enabled = false)
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF, widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatCategoryCardLargeFontPreview() = ToteatCategoryCardPreview()

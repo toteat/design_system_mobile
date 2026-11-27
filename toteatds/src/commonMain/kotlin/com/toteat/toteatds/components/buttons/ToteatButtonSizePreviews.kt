@@ -15,7 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.toteat.toteatds.theme.ToteatTheme
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 private val PreviewStates = listOf(
     "Default" to ToteatButtonState.Enabled,
@@ -122,3 +123,7 @@ private fun ToteatButtonSizeSModalPreview() {
         }
     }
 }
+
+@Preview(fontScale = LargeFontScale)
+@Composable
+private fun ToteatButtonSizeDefaultLargeFontPreview() = ToteatButtonSizeDefaultPreview()

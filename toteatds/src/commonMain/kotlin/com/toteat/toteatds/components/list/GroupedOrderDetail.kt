@@ -60,12 +60,22 @@ import designsystemmobile.toteatds.generated.resources.order_detail_unit_price
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.ui.text.TextStyle
 
 private val HorizontalPadding = 12.dp
 private val PriceColumnWidth = 75.dp
 private val HourColumnWidth = 75.dp
 private val RowHeight = 60.dp
+private val PriceCellPadding = 8.dp
+private val HeaderCellStartPadding = 12.dp
+private val HeaderCellEndPadding = 4.dp
 
 @Immutable
 data class OrderItemExtra(
@@ -84,6 +94,14 @@ data class OrderItem(
     val extras: ImmutableList<OrderItemExtra> = persistentListOf()
 )
 
+/**
+ * Table of the products of an order: name, total price and entry time, with expandable extras.
+ *
+ * Layout: the header is at least 48 dp tall, each row at least 60 dp and each extra at least
+ * 20 dp; they grow when their text is taller. A price is never split across lines: the price
+ * column is as wide as the widest price, and both the price and the time columns fit their header
+ * words, with 75 dp as their minimum. Names and times wrap.
+ */
 @Composable
 fun GroupedOrderDetail(
     items: ImmutableList<OrderItem>,
@@ -98,6 +116,7 @@ fun GroupedOrderDetail(
     val visible = if (showAll || !hasMore) items else items.take(maxCollapsedItems)
     val description = stringResource(Res.string.order_detail_description, items.size)
     val extended = MaterialTheme.colorScheme.extended
+    val columns = rememberOrderDetailColumns(items)
 
     Column(
         modifier = modifier
@@ -108,6 +127,7 @@ fun GroupedOrderDetail(
             .semantics { contentDescription = description }
     ) {
         OrderDetailHeader(
+            columns = columns,
             testTag = if (testTag.isNotEmpty()) "${testTag}_header" else ""
         )
 
@@ -116,6 +136,7 @@ fun GroupedOrderDetail(
                 OrderDetailItem(
                     item = item,
                     extended = extended,
+                    columns = columns,
                     rowModifier = itemModifier(item),
                     testTag = if (testTag.isNotEmpty()) "${testTag}_item_${index}" else ""
                 )
@@ -133,8 +154,54 @@ fun GroupedOrderDetail(
     }
 }
 
+/** Widths of the price and time columns of [GroupedOrderDetail]. */
+@Immutable
+private data class OrderDetailColumns(val price: Dp, val time: Dp)
+
+/**
+ * Column widths that follow the system font size. The price column fits the widest price of
+ * [items] and their extras and its header words, so a price is never split across lines; the time
+ * column fits its header words. Both are at least their default 75 dp.
+ */
 @Composable
-private fun OrderDetailHeader(testTag: String = "") {
+private fun rememberOrderDetailColumns(items: ImmutableList<OrderItem>): OrderDetailColumns {
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val priceStyle = MaterialTheme.typography.bodyLargeRegular.copy(fontSize = 13.sp)
+    val extraPriceStyle = MaterialTheme.typography.bodyMediumRegular.copy(fontSize = 12.sp)
+    val headerTitleStyle = priceStyle.copy(fontWeight = FontWeight.SemiBold)
+    val headerSubtitleStyle = MaterialTheme.typography.bodyMediumRegular.copy(fontSize = 11.sp)
+    val priceTitle = stringResource(Res.string.order_detail_price)
+    val priceSubtitle = stringResource(Res.string.order_detail_total_price)
+    val timeTitle = stringResource(Res.string.order_detail_time)
+    val timeSubtitle = stringResource(Res.string.order_detail_entry_time)
+    return remember(
+        items, priceStyle, extraPriceStyle, headerSubtitleStyle, density, textMeasurer,
+        priceTitle, priceSubtitle, timeTitle, timeSubtitle
+    ) {
+        fun width(text: String, style: TextStyle): Int =
+            textMeasurer.measure(text, style, softWrap = false, maxLines = 1).size.width
+
+        val widestPricePx = items.maxOfOrNull { item ->
+            maxOf(width(item.totalPrice, priceStyle), item.extras.maxOfOrNull { width(it.price, extraPriceStyle) } ?: 0)
+        } ?: 0
+        val priceHeaderPx = maxOf(width(priceTitle, headerTitleStyle), width(priceSubtitle, headerSubtitleStyle))
+        val timeHeaderPx = maxOf(width(timeTitle, headerTitleStyle), width(timeSubtitle, headerSubtitleStyle))
+        with(density) {
+            OrderDetailColumns(
+                price = maxOf(
+                    widestPricePx.toDp() + PriceCellPadding * 2,
+                    priceHeaderPx.toDp() + HeaderCellStartPadding + HeaderCellEndPadding,
+                    PriceColumnWidth
+                ),
+                time = maxOf(timeHeaderPx.toDp() + HeaderCellStartPadding + HeaderCellEndPadding, HourColumnWidth)
+            )
+        }
+    }
+}
+
+@Composable
+private fun OrderDetailHeader(columns: OrderDetailColumns, testTag: String = "") {
     val extended = MaterialTheme.colorScheme.extended
     val consumptionText = stringResource(Res.string.order_detail_consumption)
     val productsText = stringResource(Res.string.order_detail_products)
@@ -146,7 +213,8 @@ private fun OrderDetailHeader(testTag: String = "") {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .heightIn(min = 48.dp)
+            .height(IntrinsicSize.Min)
             .background(NeutralGray100, RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))
             .padding(start = HorizontalPadding)
             .then(if (testTag.isNotEmpty()) Modifier.setTestTag(testTag) else Modifier),
@@ -159,14 +227,14 @@ private fun OrderDetailHeader(testTag: String = "") {
 
         Box(Modifier.width(1.dp).fillMaxHeight().background(NeutralGray200))
 
-        Column(Modifier.width(PriceColumnWidth), horizontalAlignment = Alignment.Start) {
+        Column(Modifier.width(columns.price), horizontalAlignment = Alignment.Start) {
             Text(priceText, style = MaterialTheme.typography.bodyLargeRegular, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = extended.neutral500, modifier = Modifier.padding(start = 12.dp))
             Text(totalPriceText, style = MaterialTheme.typography.bodyMediumRegular, fontSize = 11.sp, color = extended.neutral500, modifier = Modifier.padding(start = 12.dp))
         }
 
         Box(Modifier.width(1.dp).fillMaxHeight().background(NeutralGray200))
 
-        Column(Modifier.width(HourColumnWidth), horizontalAlignment = Alignment.Start) {
+        Column(Modifier.width(columns.time), horizontalAlignment = Alignment.Start) {
             Text(timeText, style = MaterialTheme.typography.bodyLargeRegular, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = extended.neutral500, modifier = Modifier.padding(start = 12.dp))
             Text(entryTimeText, style = MaterialTheme.typography.bodyMediumRegular, fontSize = 11.sp, color = extended.neutral500, modifier = Modifier.padding(start = 12.dp))
         }
@@ -177,6 +245,7 @@ private fun OrderDetailHeader(testTag: String = "") {
 private fun OrderDetailItem(
     item: OrderItem,
     extended: ExtendedColors,
+    columns: OrderDetailColumns,
     rowModifier: Modifier = Modifier,
     testTag: String = ""
 ) {
@@ -195,7 +264,8 @@ private fun OrderDetailItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(RowHeight)
+                .heightIn(min = RowHeight)
+                .height(IntrinsicSize.Min)
                 .padding(start = HorizontalPadding)
                 .then(rowModifier),
             verticalAlignment = Alignment.CenterVertically
@@ -203,10 +273,10 @@ private fun OrderDetailItem(
             Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f).padding(vertical = 2.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(item.name, style = MaterialTheme.typography.bodyLargeRegular, fontSize = 13.sp, color = extended.neutral500)
+                        Text(item.name, style = MaterialTheme.typography.bodyLargeRegular, fontSize = 13.sp, color = extended.neutral500, modifier = Modifier.weight(1f, fill = false))
                         if (item.quantity > 1) {
                             Spacer(Modifier.width(4.dp))
-                            Text("x${item.quantity}", style = MaterialTheme.typography.bodyLargeRegular, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = PrimaryNormal)
+                            Text("x${item.quantity}", style = MaterialTheme.typography.bodyLargeRegular, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = PrimaryNormal, maxLines = 1, softWrap = false)
                         }
                     }
                     unitPriceText?.let {
@@ -228,13 +298,13 @@ private fun OrderDetailItem(
 
             Box(Modifier.width(1.dp).fillMaxHeight().background(NeutralGray200))
 
-            Box(Modifier.width(PriceColumnWidth).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
-                Text(item.totalPrice, style = MaterialTheme.typography.bodyLargeRegular, fontSize = 13.sp, color = extended.neutral500, modifier = Modifier.padding(horizontal = 8.dp))
+            Box(Modifier.width(columns.price).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
+                Text(item.totalPrice, style = MaterialTheme.typography.bodyLargeRegular, fontSize = 13.sp, color = extended.neutral500, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = PriceCellPadding))
             }
 
             Box(Modifier.width(1.dp).fillMaxHeight().background(NeutralGray200))
 
-            Box(Modifier.width(HourColumnWidth).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.width(columns.time).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
                 Text(item.time, style = MaterialTheme.typography.bodyMediumRegular, fontSize = 12.sp, color = extended.neutral400, modifier = Modifier.padding(horizontal = 8.dp))
             }
         }
@@ -242,7 +312,7 @@ private fun OrderDetailItem(
         if (isExpanded && item.extras.isNotEmpty()) {
             item.extras.forEachIndexed { index, extra ->
                 key(extra.name, index) {
-                    ExtraItemRow(extra = extra, extended = extended)
+                    ExtraItemRow(extra = extra, extended = extended, columns = columns)
                 }
             }
         }
@@ -250,9 +320,13 @@ private fun OrderDetailItem(
 }
 
 @Composable
-private fun ExtraItemRow(extra: OrderItemExtra, extended: ExtendedColors) {
+private fun ExtraItemRow(extra: OrderItemExtra, extended: ExtendedColors, columns: OrderDetailColumns) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = HorizontalPadding),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 20.dp)
+            .height(IntrinsicSize.Min)
+            .padding(start = HorizontalPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(modifier = Modifier.weight(1f)) {
@@ -261,15 +335,15 @@ private fun ExtraItemRow(extra: OrderItemExtra, extended: ExtendedColors) {
             Text(extra.description, style = MaterialTheme.typography.bodyMediumRegular, fontSize = 12.sp, color = extended.neutral400)
         }
 
-        Box(Modifier.width(1.dp).height(20.dp).background(NeutralGray200))
+        Box(Modifier.width(1.dp).fillMaxHeight().background(NeutralGray200))
 
-        Box(Modifier.width(PriceColumnWidth).height(20.dp), contentAlignment = Alignment.CenterStart) {
-            Text(extra.price, style = MaterialTheme.typography.bodyMediumRegular, fontSize = 12.sp, color = extended.neutral500, modifier = Modifier.padding(horizontal = 8.dp))
+        Box(Modifier.width(columns.price).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
+            Text(extra.price, style = MaterialTheme.typography.bodyMediumRegular, fontSize = 12.sp, color = extended.neutral500, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = PriceCellPadding))
         }
 
-        Box(Modifier.width(1.dp).height(20.dp).background(NeutralGray200))
+        Box(Modifier.width(1.dp).fillMaxHeight().background(NeutralGray200))
 
-        Box(Modifier.width(HourColumnWidth).height(20.dp))
+        Box(Modifier.width(columns.time).fillMaxHeight())
     }
 }
 
@@ -370,3 +444,6 @@ private fun GroupedOrderDetailPreview() {
     }
 }
 
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun GroupedOrderDetailLargeFontPreview() = GroupedOrderDetailPreview()

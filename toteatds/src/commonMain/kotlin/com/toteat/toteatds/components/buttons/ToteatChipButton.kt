@@ -33,7 +33,9 @@ import designsystemmobile.toteatds.generated.resources.Res
 import designsystemmobile.toteatds.generated.resources.chip_not_selected
 import designsystemmobile.toteatds.generated.resources.chip_selected
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
+import androidx.compose.foundation.layout.heightIn
 
 /**
  * Pill-shaped chip button.
@@ -112,7 +114,7 @@ fun ToteatChipButton(
                 contentDescription = accessibilityDescription
             }
             .then(if (testTag.isNotEmpty()) Modifier.setTestTag(testTag) else Modifier)
-            .then(if (height != null) Modifier.height(height) else Modifier)
+            .then(if (height != null) Modifier.heightIn(min = height) else Modifier)
             .then(paddingModifier),
         contentAlignment = Alignment.Center
     ) {
@@ -161,3 +163,7 @@ private fun ChipButtonPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ChipButtonLargeFontPreview() = ChipButtonPreview()

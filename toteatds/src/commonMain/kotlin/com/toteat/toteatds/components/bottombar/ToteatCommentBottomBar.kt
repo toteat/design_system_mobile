@@ -31,16 +31,21 @@ import designsystemmobile.toteatds.generated.resources.comment_bottom_bar_descri
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.heightIn
 
 private val SuggestionChipHeight = 18.dp
 private val HorizontalPadding = 16.dp
 private val VerticalPadding = 8.dp
 
 /**
- * Height of the suggestions row. The circular print action is the tallest thing in it, and its
- * 48.dp minimum touch target must not stretch the row: pinning the height keeps the reserved area
- * from showing up as blank space between the chips and the message field.
+ * Minimum height of the suggestions row. The circular print action is the tallest thing in it, and
+ * its 48.dp minimum touch target must not stretch the row, so the button is laid out at this
+ * height and its touch target overflows it: that keeps the reserved area from showing up as blank
+ * space between the chips and the message field. The row only grows when the chips are taller,
+ * with large system fonts.
  */
 private val ActionRowHeight = CircularIconButtonSize
 
@@ -118,7 +123,7 @@ fun ToteatCommentBottomBar(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(ActionRowHeight),
+                        .heightIn(min = ActionRowHeight),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(MessageInputSpacing)
                 ) {
@@ -141,6 +146,9 @@ fun ToteatCommentBottomBar(
                         ToteatPrintIconButton(
                             onClick = onPrint,
                             enabled = enabled,
+                            modifier = Modifier
+                                .height(ActionRowHeight)
+                                .wrapContentHeight(unbounded = true),
                             testTag = if (testTag.isNotEmpty()) "${testTag}_print" else ""
                         )
                     }
@@ -215,3 +223,7 @@ private fun ToteatCommentBottomBarNoSuggestionsPreview() {
         )
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatCommentBottomBarLargeFontPreview() = ToteatCommentBottomBarPreview()

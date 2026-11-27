@@ -15,7 +15,8 @@ import designsystemmobile.toteatds.generated.resources.icon_comment
 import designsystemmobile.toteatds.generated.resources.icon_comment_description
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 private val DefaultCommentIconSize = 20.dp
 
@@ -54,3 +55,7 @@ private fun CommentIconPreview() {
         CommentIcon()
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun CommentIconLargeFontPreview() = CommentIconPreview()

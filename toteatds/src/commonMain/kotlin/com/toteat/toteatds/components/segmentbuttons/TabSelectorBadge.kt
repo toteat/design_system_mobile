@@ -47,7 +47,8 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 @Immutable
 data class TabSelectorBadgeItem(
@@ -254,3 +255,7 @@ private fun TabSelectorBadgePreview() {
     }
 
 }
+
+@Preview(fontScale = LargeFontScale)
+@Composable
+private fun TabSelectorBadgeLargeFontPreview() = TabSelectorBadgePreview()

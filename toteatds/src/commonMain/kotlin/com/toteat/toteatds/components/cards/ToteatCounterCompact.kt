@@ -38,7 +38,8 @@ import designsystemmobile.toteatds.generated.resources.counter_delete
 import designsystemmobile.toteatds.generated.resources.counter_description
 import designsystemmobile.toteatds.generated.resources.counter_increment
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 private val ContainerPadding = 4.dp
 private val ButtonSize = 28.dp
@@ -248,3 +249,7 @@ private fun ToteatCounterCompactAllowZeroPreview() {
         }
     }
 }
+
+@Preview(fontScale = LargeFontScale)
+@Composable
+private fun ToteatCounterCompactLargeFontPreview() = ToteatCounterCompactPreview()

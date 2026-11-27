@@ -45,10 +45,18 @@ import designsystemmobile.toteatds.generated.resources.segmented_tabs_descriptio
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.runtime.mutableStateOf
 
 /**
  * A segmented tab component that displays a selection of options.
+ *
+ * Layout: at least 50 dp tall. A title that doesn't fit in its tab wraps, centered, and every tab
+ * grows to the height of the tallest one.
  *
  * @param items The list of strings to display as tab titles.
  * @param selectedIndex The index of the currently selected tab.
@@ -74,7 +82,8 @@ fun SegmentedTabs(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(50.dp)
+            .heightIn(min = 50.dp)
+            .height(IntrinsicSize.Min)
             .clip(RoundedCornerShape(cornerRadius))
             .border(
                 border = BorderStroke(1.dp, borderColor),
@@ -88,6 +97,8 @@ fun SegmentedTabs(
         items.forEachIndexed { index, title ->
             val isSelected = index == selectedIndex
             val tabDescription = stringResource(Res.string.segmented_tab_item, title, index + 1, items.size)
+
+            var titleWraps by remember(title) { mutableStateOf(false) }
 
             val backgroundColor = if (isSelected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.background
             val textColor = if (isSelected) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.secondary
@@ -111,7 +122,9 @@ fun SegmentedTabs(
                     text = title,
                     color = textColor,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    textAlign = if (titleWraps) TextAlign.Center else TextAlign.Unspecified,
+                    onTextLayout = { titleWraps = it.lineCount > 1 }
                 )
             }
             if (index < items.size - 1) {
@@ -176,3 +189,7 @@ private fun SegmentedTabsThreeItemsPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun SegmentedTabsLargeFontPreview() = SegmentedTabsPreview()

@@ -68,7 +68,8 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 /**
  * Tipos de acciones predefinidas para el ActionBottomSheet.
@@ -327,3 +328,7 @@ private fun previewActions(): ImmutableList<ToteatActionConfig> {
         )
     )
 }
+
+@Preview(fontScale = LargeFontScale)
+@Composable
+private fun ToteatActionBottomSheet_LightLargeFontPreview() = ToteatActionBottomSheetPreview_Light()

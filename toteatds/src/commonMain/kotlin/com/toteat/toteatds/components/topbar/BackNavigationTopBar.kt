@@ -15,8 +15,19 @@ import com.toteat.toteatds.theme.ToteatTheme
 import designsystemmobile.toteatds.generated.resources.Res
 import designsystemmobile.toteatds.generated.resources.back_navigation_semantic_label
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
+/**
+ * Top bar with a back button and a centered title.
+ *
+ * Layout: at least 56 dp tall; it grows when the title is taller. The title stays on one line and
+ * scrolls horizontally when it doesn't fit.
+ *
+ * Semantics: the title is a heading that reads the whole text, and the back button is a button
+ * described as "Navegar hacia atrás". With a non-blank [testTag], the bar is tagged [testTag], the
+ * back button `${testTag}_back` and the title `${testTag}_title`.
+ */
 @Composable
 fun BackNavigationTopBar(
     title: String,
@@ -26,9 +37,12 @@ fun BackNavigationTopBar(
 ) {
     ToteatTopBar(
         modifier = modifier,
-        semanticLabel = stringResource(Res.string.back_navigation_semantic_label, title),
+        semanticLabel = stringResource(Res.string.back_navigation_semantic_label),
         leftComponent = {
-            ArrowBackIconButton(onNavigateBackClick = onNavigateBackClick)
+            ArrowBackIconButton(
+                onNavigateBackClick = onNavigateBackClick,
+                testTag = if (testTag.isNotEmpty()) "${testTag}_back" else ""
+            )
         },
         centerComponent = {
             Text(
@@ -44,6 +58,7 @@ fun BackNavigationTopBar(
                     .semantics {
                         heading()
                     }
+                    .then(if (testTag.isNotEmpty()) Modifier.setTestTag("${testTag}_title") else Modifier)
             )
         },
         testTag = testTag
@@ -82,3 +97,7 @@ private fun BackNavigationTopBarVeryLongTitlePreview() {
         )
     }
 }
+
+@Preview(fontScale = LargeFontScale)
+@Composable
+private fun BackNavigationTopBarLongTitleLargeFontPreview() = BackNavigationTopBarLongTitlePreview()

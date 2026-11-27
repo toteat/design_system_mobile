@@ -5,7 +5,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,7 +27,9 @@ import com.toteat.toteatds.theme.NeutralGray400
 import com.toteat.toteatds.theme.PrimaryLight
 import com.toteat.toteatds.theme.ToteatTheme
 import com.toteat.toteatds.utils.setTestTag
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
+import androidx.compose.ui.platform.LocalDensity
 
 private val ButtonShape = RoundedCornerShape(50)
 
@@ -88,13 +89,14 @@ internal fun PrimaryButtonImpl(
     previewState: ToteatButtonState?
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val heightState = remember { ToteatButtonHeightState() }
     val state = toteatButtonState(enabled, interactionSource, previewState)
     val colors = primaryButtonColors(size, state)
 
     Button(
         onClick = onClick,
         modifier = modifier
-            .height(size.height)
+            .then(heightState.modifier(size, contentPadding, LocalDensity.current))
             .then(if (testTag.isNotEmpty()) Modifier.setTestTag(testTag) else Modifier)
             .semantics {
                 if (contentDescription != null) {
@@ -121,7 +123,8 @@ internal fun PrimaryButtonImpl(
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
             textStyle = size.textStyle(),
-            gap = size.contentGap(ToteatButtonKind.Primary)
+            gap = size.contentGap(ToteatButtonKind.Primary),
+            onTextHeight = heightState.onTextHeight
         )
     }
 }
@@ -175,3 +178,7 @@ private fun ToteatButtonsReducedPaddingPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatButtonsReducedPaddingLargeFontPreview() = ToteatButtonsReducedPaddingPreview()

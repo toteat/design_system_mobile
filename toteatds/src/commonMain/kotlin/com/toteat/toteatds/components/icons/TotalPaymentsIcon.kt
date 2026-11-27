@@ -13,7 +13,8 @@ import designsystemmobile.toteatds.generated.resources.icon_total_payment
 import designsystemmobile.toteatds.generated.resources.total_payment_icon
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 @Composable
 fun TotalPaymentsIcon(
@@ -39,3 +40,7 @@ private fun TotalPaymentsIconPreview() {
         TotalPaymentsIcon()
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun TotalPaymentsIconLargeFontPreview() = TotalPaymentsIconPreview()

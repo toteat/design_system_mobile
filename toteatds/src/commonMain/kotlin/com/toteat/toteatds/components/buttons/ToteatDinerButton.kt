@@ -44,7 +44,12 @@ import designsystemmobile.toteatds.generated.resources.diner_view_more
 import designsystemmobile.toteatds.generated.resources.icon_eye_open
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
 
 /**
  * Content variants for [ToteatDinerButton]:
@@ -66,6 +71,7 @@ private val DinerBorderWidth = 1.dp
 private val DinerViewMoreIconSize = 16.dp
 private val DinerAddGlyphOffset = (-4).dp
 private val DinerLabelWidth = 56.dp
+private val DinerLabelMaxWidth = 120.dp
 private val DinerLabelSpacing = 2.dp
 
 // The name fills the full width, so the rounded corners of the pressed area would cut its
@@ -88,6 +94,8 @@ fun ToteatDinerButton(
     enabled: Boolean = true,
     testTag: String = ""
 ) {
+    val density = LocalDensity.current
+    val unscaledDensity = remember(density) { Density(density = density.density, fontScale = 1f) }
     val label = when (type) {
         is ToteatDinerButtonType.Diner -> type.name
         ToteatDinerButtonType.Add -> stringResource(Res.string.diner_add)
@@ -148,24 +156,28 @@ fun ToteatDinerButton(
                 // Figma draws the "+" as text (Titles/Display SB, SemiBold 34), not as an icon.
                 // The line height is trimmed so the text box fits the 40 dp circle; Manrope draws
                 // "+" 4 dp below the middle of that box, so it is moved up to sit centered.
-                // It carries no semantics, like the decorative icons.
-                ToteatDinerButtonType.Add -> Text(
-                    text = "+",
-                    style = MaterialTheme.typography.displayLarge.copy(
-                        lineHeight = MaterialTheme.typography.displayLarge.fontSize,
-                        lineHeightStyle = LineHeightStyle(
-                            alignment = LineHeightStyle.Alignment.Center,
-                            trim = LineHeightStyle.Trim.Both
-                        )
-                    ),
-                    color = contentColor,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Visible,
-                    modifier = Modifier
-                        .offset(y = DinerAddGlyphOffset)
-                        .clearAndSetSemantics {}
-                )
+                // It carries no semantics, like the decorative icons. It's drawn at the default
+                // font scale: the circle doesn't grow with the system font size, so a scaled glyph
+                // would leave its center.
+                ToteatDinerButtonType.Add -> CompositionLocalProvider(LocalDensity provides unscaledDensity) {
+                    Text(
+                        text = "+",
+                        style = MaterialTheme.typography.displayLarge.copy(
+                            lineHeight = MaterialTheme.typography.displayLarge.fontSize,
+                            lineHeightStyle = LineHeightStyle(
+                                alignment = LineHeightStyle.Alignment.Center,
+                                trim = LineHeightStyle.Trim.Both
+                            )
+                        ),
+                        color = contentColor,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Visible,
+                        modifier = Modifier
+                            .offset(y = DinerAddGlyphOffset)
+                            .clearAndSetSemantics {}
+                    )
+                }
 
                 ToteatDinerButtonType.ViewMore -> Icon(
                     imageVector = vectorResource(Res.drawable.icon_eye_open),
@@ -183,7 +195,7 @@ fun ToteatDinerButton(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
-            modifier = Modifier.width(DinerLabelWidth)
+            modifier = Modifier.widthIn(min = DinerLabelWidth, max = DinerLabelMaxWidth)
         )
     }
 }
@@ -221,3 +233,7 @@ private fun ToteatDinerButtonPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatDinerButtonLargeFontPreview() = ToteatDinerButtonPreview()

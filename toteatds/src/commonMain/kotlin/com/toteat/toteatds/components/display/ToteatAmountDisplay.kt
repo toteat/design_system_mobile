@@ -34,7 +34,8 @@ import com.toteat.toteatds.utils.setTestTag
 import designsystemmobile.toteatds.generated.resources.Res
 import designsystemmobile.toteatds.generated.resources.amount_display_description
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 private val DisplayShape = RoundedCornerShape(8.dp)
 private val DisplayHeight = 56.dp
@@ -128,3 +129,7 @@ private fun ToteatAmountDisplayDisabledPreview() {
         ToteatAmountDisplay(value = "\$5.200", enabled = false)
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatAmountDisplayLargeFontPreview() = ToteatAmountDisplayPreview()

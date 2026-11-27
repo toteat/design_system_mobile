@@ -9,7 +9,8 @@ import designsystemmobile.toteatds.generated.resources.toteat_iso_description
 import designsystemmobile.toteatds.generated.resources.toteat_iso_logo_cream_orange
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 @Composable
 fun ToteatIsoCreamOrange(
@@ -32,3 +33,7 @@ fun ToteatIsoCreamOrange(
 private fun ToteatIsoCreamOrangePreview() {
     ToteatIsoCreamOrange()
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatIsoCreamOrangeLargeFontPreview() = ToteatIsoCreamOrangePreview()

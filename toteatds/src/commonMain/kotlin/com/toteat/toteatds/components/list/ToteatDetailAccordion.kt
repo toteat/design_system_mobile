@@ -34,7 +34,8 @@ import designsystemmobile.toteatds.generated.resources.detail_accordion_expanded
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 /** Estado de un [ToteatDetailAccordion]. */
 enum class ToteatDetailStatus {
@@ -166,3 +167,7 @@ private fun ToteatDetailAccordionPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatDetailAccordionLargeFontPreview() = ToteatDetailAccordionPreview()

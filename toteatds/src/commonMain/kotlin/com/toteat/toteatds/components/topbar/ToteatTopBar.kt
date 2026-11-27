@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
@@ -28,9 +28,13 @@ import com.toteat.toteatds.theme.ToteatTheme
 import designsystemmobile.toteatds.generated.resources.Res
 import designsystemmobile.toteatds.generated.resources.topbar_semantic_label
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 /**
+ * Top bar with a left, a center and a right slot. It's at least 56 dp tall and grows when its
+ * content is taller, for example a title with a large system font.
+ *
  * @param centerFillsRemainingWidth When `false` (default) the three slots split the width 1 / 3 / 1,
  * the historical reparto. When `true` the side slots measure to their content and the center takes
  * whatever is left, for bars whose side content is narrower than a fifth of the width and whose
@@ -50,7 +54,7 @@ fun ToteatTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .heightIn(min = 56.dp)
             .background(color = containerColor)
             .padding(horizontal = 12.dp)
             .semantics {
@@ -154,3 +158,7 @@ private fun ToteatTopBarPreview() {
         }
     }
 }
+
+@Preview(fontScale = LargeFontScale)
+@Composable
+private fun ToteatTopBarLargeFontPreview() = ToteatTopBarPreview()

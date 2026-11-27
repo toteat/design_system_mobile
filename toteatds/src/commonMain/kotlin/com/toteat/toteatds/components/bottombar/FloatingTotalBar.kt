@@ -24,17 +24,32 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.toteat.toteatds.theme.NeutralGray
 import com.toteat.toteatds.theme.NeutralGray300
 import com.toteat.toteatds.theme.ToteatTheme
 import com.toteat.toteatds.utils.setTestTag
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
 
 private val FloatingTotalBarShape = androidx.compose.foundation.shape.RoundedCornerShape(32.dp)
 private val FloatingTotalBarMinHeight = 56.dp
 
+/**
+ * Floating button with an optional [label] and the [totalAmount] of the order.
+ *
+ * Layout: at least 56 dp tall. The amount always stays whole on one line. The label is never
+ * truncated: when it doesn't fit on one line beside the amount, it takes the whole width up to
+ * the chevron and the amount moves below it, starting where the label does, and the bar grows
+ * taller. The chevron stays at the end, centered vertically, and grows with the system font size.
+ *
+ * Test tags, with a non-blank [testTag]: [testTag] on the button, `${testTag}_label`,
+ * `${testTag}_amount` and `${testTag}_icon`.
+ */
 @Composable
 fun FloatingTotalBar(
     totalAmount: String,
@@ -48,6 +63,7 @@ fun FloatingTotalBar(
         if (label.isNullOrBlank()) totalAmount else "$label, $totalAmount"
     }
 
+    val chevronSize = with(LocalDensity.current) { ChevronTextSize.toDp() }
     val containerColor = if (enabled) MaterialTheme.colorScheme.primary else NeutralGray300
     val contentColor = if (enabled) MaterialTheme.colorScheme.onPrimary else NeutralGray
 
@@ -69,67 +85,93 @@ fun FloatingTotalBar(
             }
             .then(if (testTag.isNotEmpty()) Modifier.setTestTag(testTag) else Modifier)
     ) {
-        Row(
+        LabelAmountChevronLayout(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = FloatingTotalBarMinHeight)
-                .padding(horizontal = 24.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 24.dp, vertical = 12.dp)
         ) {
             if (!label.isNullOrBlank()) {
                 Text(
                     text = label,
                     style = MaterialTheme.typography.bodyLarge,
                     color = contentColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f)
-                        .then(
-                            if (testTag.isNotEmpty()) {
-                                Modifier.setTestTag("${testTag}_label")
-                            } else {
-                                Modifier
-                            }
-                        )
+                    modifier = if (testTag.isNotEmpty()) {
+                        Modifier.setTestTag("${testTag}_label")
+                    } else {
+                        Modifier
+                    }
                 )
             } else {
-                Box(modifier = Modifier.weight(1f))
+                Box(Modifier)
             }
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = totalAmount,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = contentColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.then(
-                        if (testTag.isNotEmpty()) {
-                            Modifier.setTestTag("${testTag}_amount")
-                        } else {
-                            Modifier
-                        }
-                    )
-                )
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
-                    contentDescription = null,
-                    tint = contentColor,
-                    modifier = Modifier
-                        .size(10.dp)
-                        .then(
-                            if (testTag.isNotEmpty()) {
-                                Modifier.setTestTag("${testTag}_icon")
-                            } else {
-                                Modifier
-                            }
-                        )
-                )
+            Text(
+                text = totalAmount,
+                style = MaterialTheme.typography.bodyLarge,
+                color = contentColor,
+                maxLines = 1,
+                softWrap = false,
+                modifier = if (testTag.isNotEmpty()) Modifier.setTestTag("${testTag}_amount") else Modifier
+            )
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier
+                    .size(chevronSize)
+                    .then(if (testTag.isNotEmpty()) Modifier.setTestTag("${testTag}_icon") else Modifier)
+            )
+        }
+    }
+}
+
+private val StackedAmountSpacing = 4.dp
+private val ChevronSpacing = 8.dp
+
+/** Size of the chevron at the default font size, in `sp` so it grows with the text beside it. */
+private val ChevronTextSize = 10.sp
+
+/**
+ * Places the label, the amount and the chevron of the bar, its three children in that order.
+ *
+ * While the label fits on one line beside the amount, everything sits on one line, centered
+ * vertically: the label at the start, taking the width left over, and the amount and the chevron
+ * at the end. Otherwise the label takes the whole width up to the chevron, where it needs fewer
+ * lines, the amount moves below it, starting where the label does, and the chevron stays at the
+ * end, centered on both lines.
+ */
+@Composable
+private fun LabelAmountChevronLayout(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    Layout(content = content, modifier = modifier) { measurables, constraints ->
+        val (labelMeasurable, amountMeasurable, chevronMeasurable) = measurables
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val chevron = chevronMeasurable.measure(loose)
+        val amount = amountMeasurable.measure(loose)
+        val widthBeforeChevron = (constraints.maxWidth - chevron.width - ChevronSpacing.roundToPx()).coerceAtLeast(0)
+        val widthBesideAmount = (widthBeforeChevron - amount.width).coerceAtLeast(0)
+        val inline = labelMeasurable.maxIntrinsicWidth(constraints.maxHeight) <= widthBesideAmount
+        val label = labelMeasurable.measure(
+            Constraints.fixedWidth(if (inline) widthBesideAmount else widthBeforeChevron)
+        )
+        val spacing = if (inline) 0 else StackedAmountSpacing.roundToPx()
+        val textHeight = if (inline) maxOf(label.height, amount.height) else label.height + spacing + amount.height
+        val height = maxOf(textHeight, chevron.height).coerceAtLeast(constraints.minHeight)
+
+        layout(constraints.maxWidth, height) {
+            val center = Alignment.CenterVertically
+            if (inline) {
+                label.placeRelative(0, center.align(label.height, height))
+                amount.placeRelative(widthBeforeChevron - amount.width, center.align(amount.height, height))
+            } else {
+                val top = center.align(textHeight, height)
+                label.placeRelative(0, top)
+                amount.placeRelative(0, top + label.height + spacing)
             }
+            chevron.placeRelative(constraints.maxWidth - chevron.width, center.align(chevron.height, height))
         }
     }
 }
@@ -222,3 +264,7 @@ private fun FloatingTotalBarPreviewWithoutLabel() {
         }
     }
 }
+
+@Preview(fontScale = LargeFontScale)
+@Composable
+private fun FloatingTotalBarWithLabelLargeFontPreview() = FloatingTotalBarPreviewWithLabel()

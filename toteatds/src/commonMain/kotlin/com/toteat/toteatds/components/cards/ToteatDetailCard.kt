@@ -25,7 +25,8 @@ import com.toteat.toteatds.theme.NeutralGray100
 import com.toteat.toteatds.theme.ToteatTheme
 import com.toteat.toteatds.utils.setTestTag
 import kotlinx.collections.immutable.persistentListOf
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 private val DetailCardShape = RoundedCornerShape(12.dp)
 
@@ -90,3 +91,7 @@ private fun ToteatDetailCardPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatDetailCardLargeFontPreview() = ToteatDetailCardPreview()

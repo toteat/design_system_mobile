@@ -30,7 +30,8 @@ import designsystemmobile.toteatds.generated.resources.counter_description
 import designsystemmobile.toteatds.generated.resources.counter_increment
 import com.toteat.toteatds.theme.ToteatTheme
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 private val ContainerShape = RoundedCornerShape(999.dp)
 private val ContainerPadding = 4.dp
@@ -199,3 +200,7 @@ private fun ToteatCounterCompactBasicAllowZeroPreview() {
         }
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatCounterCompactBasicLargeFontPreview() = ToteatCounterCompactBasicPreview()

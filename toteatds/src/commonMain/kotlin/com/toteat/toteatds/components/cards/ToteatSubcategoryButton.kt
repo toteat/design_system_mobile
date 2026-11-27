@@ -23,17 +23,29 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.toteat.toteatds.theme.extended
 import com.toteat.toteatds.utils.setTestTag
 import designsystemmobile.toteatds.generated.resources.Res
 import designsystemmobile.toteatds.generated.resources.subcategory_button_description
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.Column
+import com.toteat.toteatds.utils.LargeFontScale
+import com.toteat.toteatds.theme.ToteatTheme
+import androidx.compose.ui.tooling.preview.Preview
 
 private val ButtonPadding = 12.dp
 private val ChevronSize = 20.dp
 
+/**
+ * Full-width button of a menu subcategory, with a [trailingIcon].
+ *
+ * Layout: the name is never truncated; it wraps and the button grows taller.
+ *
+ * Semantics: a button described as "Subcategoría: <name>", or [contentDescription] when set. With
+ * a non-blank [testTag], the button is tagged [testTag], the name `${testTag}_name` and the icon
+ * `${testTag}_chevron`.
+ */
 @Composable
 fun ToteatSubcategoryButton(
     name: String,
@@ -88,8 +100,6 @@ fun ToteatSubcategoryButton(
                 text = name,
                 style = MaterialTheme.typography.bodyLarge,
                 color = textColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
                     .then(if (testTag.isNotEmpty()) Modifier.setTestTag("${testTag}_name") else Modifier)
             )
@@ -108,3 +118,19 @@ fun ToteatSubcategoryButton(
         }
     }
 }
+
+@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF, widthDp = 360)
+@Composable
+private fun ToteatSubcategoryButtonPreview() {
+    ToteatTheme {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ToteatSubcategoryButton(name = "Cervezas", onClick = {}, trailingIcon = {})
+            ToteatSubcategoryButton(name = "Cervezas artesanales de la zona sur", onClick = {}, trailingIcon = {})
+            ToteatSubcategoryButton(name = "Vinos", onClick = {}, trailingIcon = {}, enabled = false)
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF, widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatSubcategoryButtonLargeFontPreview() = ToteatSubcategoryButtonPreview()

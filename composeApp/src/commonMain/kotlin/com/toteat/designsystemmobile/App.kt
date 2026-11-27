@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -81,6 +82,8 @@ import com.toteat.toteatds.components.brand.logo.ToteatLogoCreamOrange
 import com.toteat.toteatds.components.brand.logo.ToteatLogoOriginal
 import com.toteat.toteatds.components.buttons.ButtonTableStatus
 import com.toteat.toteatds.components.buttons.ToteatButtonTable
+import com.toteat.toteatds.components.buttons.rememberTableButtonPalette
+import com.toteat.toteatds.components.buttons.rememberTableButtonTypography
 import com.toteat.toteatds.components.buttons.ToteatChipButtonContainer
 import com.toteat.toteatds.components.buttons.ToteatDinerButtonContainer
 import com.toteat.toteatds.components.list.DinerConsumption
@@ -151,6 +154,10 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.foundation.layout.heightIn
+import com.toteat.toteatds.components.buttons.rememberTableButtonGridCells
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 
 data class ComponentShowcaseItem(
     val title: String,
@@ -377,11 +384,17 @@ fun ButtonShowcase() {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("Primary", style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             ToteatPrimaryButton(onClick = {}, text = "Default")
             ToteatPrimaryButton(onClick = {}, text = "Disabled", enabled = false)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             ToteatPrimaryButton(onClick = {}, text = "Pagar", leadingIcon = { PaymentCardIcon() })
             ToteatPrimaryButton(
                 onClick = {},
@@ -393,7 +406,10 @@ fun ButtonShowcase() {
         HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
 
         Text("Secondary", style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             ToteatSecondaryButton(
                 onClick = {},
                 text = "Default",
@@ -407,7 +423,10 @@ fun ButtonShowcase() {
         HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
 
         Text("Tertiary", style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             ToteatTertiaryButton(
                 onClick = {},
                 text = "Default",
@@ -433,11 +452,17 @@ fun ButtonShowcase() {
         HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
 
         Text("Size S (Figma)", style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             ToteatTertiaryButton(onClick = {}, text = "Cancelar", size = ToteatButtonSize.S)
             ToteatPrimaryButton(onClick = {}, text = "Agregar", size = ToteatButtonSize.S)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             ToteatSecondaryButton(onClick = {}, text = "Secundario", size = ToteatButtonSize.S)
             ToteatPrimaryButton(
                 onClick = {},
@@ -448,14 +473,20 @@ fun ButtonShowcase() {
                 }
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             ToteatTertiaryButton(onClick = {}, text = "Disabled", enabled = false, size = ToteatButtonSize.S)
             ToteatSecondaryButton(onClick = {}, text = "Disabled", enabled = false, size = ToteatButtonSize.S)
             ToteatPrimaryButton(onClick = {}, text = "Disabled", enabled = false, size = ToteatButtonSize.S)
         }
 
         HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             ToteatPrintButton(
                 onClick = {},
                 text = "Default",
@@ -547,21 +578,28 @@ fun ButtonShowcase() {
         HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
 
         Text("Tables", style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ToteatButtonTable(
-                tableName = "Mesa S7",
-                waiterName = "Jaime",
-                occupationTime = "16:02 hrs",
-                tableStatus = ButtonTableStatus.OCCUPIED,
-                onClick = {}
-            )
-            ToteatButtonTable(
-                tableName = "Mesa S10",
-                waiterName = "Disponible",
-                occupationTime = "-",
-                tableStatus = ButtonTableStatus.AVAILABLE,
-                onClick = {}
-            )
+        val tablePalette = rememberTableButtonPalette()
+        val tableTypography = rememberTableButtonTypography()
+        val tableNames = remember { persistentListOf("Mesa 21", "Mesa 22", "Mesa 23", "Mesa 24", "Mesa 25", "Mesa 26", "Mesa 27") }
+        LazyVerticalGrid(
+            columns = rememberTableButtonGridCells(tableNames, tableTypography),
+            modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            itemsIndexed(tableNames) { index, name ->
+                val occupied = index % 3 != 1
+                ToteatButtonTable(
+                    tableName = name,
+                    waiterName = if (occupied) "Jaime" else "Disponible",
+                    occupationTime = if (occupied) "16:02 hrs" else "",
+                    status = if (occupied) ButtonTableStatus.OCCUPIED else ButtonTableStatus.AVAILABLE,
+                    palette = tablePalette,
+                    typography = tableTypography,
+                    onClick = {},
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
     }
 }

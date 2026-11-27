@@ -24,7 +24,8 @@ import com.toteat.toteatds.theme.bodyMediumRegular
 import com.toteat.toteatds.utils.setTestTag
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
 
 private val TotalsCardShape = RoundedCornerShape(8.dp)
 
@@ -95,3 +96,7 @@ private fun ToteatTotalsCardPreview() {
         )
     }
 }
+
+@Preview(widthDp = 360, fontScale = LargeFontScale)
+@Composable
+private fun ToteatTotalsCardLargeFontPreview() = ToteatTotalsCardPreview()

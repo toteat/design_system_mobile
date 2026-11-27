@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -37,7 +36,11 @@ import designsystemmobile.toteatds.generated.resources.diner_list_description
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
+import com.toteat.toteatds.utils.LargeFontScale
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.layout.heightIn
 
 private val DinerListShape = RoundedCornerShape(12.dp)
 
@@ -49,6 +52,13 @@ private val DinerListShape = RoundedCornerShape(12.dp)
  * followed by one selectable bulleted row per diner. Backed by a
  * [LazyColumn], so long lists scroll vertically; when embedded inside
  * another vertical scrollable, give it a bounded height.
+ *
+ * Layout: headers are at least 29 dp tall and rows at least 48 dp; both grow with large system
+ * fonts, and a long name wraps.
+ *
+ * Semantics: each letter is a heading, and each row is a button that reads the diner's name,
+ * without the decorative bullet. With a non-blank [testTag], headers are tagged
+ * `${testTag}_header_<letter>` and rows `${testTag}_item_<name>`.
  */
 @Composable
 fun ToteatDinerList(
@@ -111,7 +121,7 @@ private fun DinerListHeader(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .height(29.dp)
+            .heightIn(min = 29.dp)
             .background(MaterialTheme.colorScheme.extended.neutral100)
             .padding(vertical = 4.dp)
             .then(if (testTag.isNotEmpty()) Modifier.setTestTag(testTag) else Modifier)
@@ -119,7 +129,8 @@ private fun DinerListHeader(
         Text(
             text = letter.toString(),
             style = MaterialTheme.typography.bodyMedium,
-            color = SecondaryNormal
+            color = SecondaryNormal,
+            modifier = Modifier.semantics { heading() }
         )
     }
 }
@@ -135,7 +146,7 @@ private fun DinerListRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             .clickable(
                 onClick = onClick,
                 role = Role.Button
@@ -147,7 +158,8 @@ private fun DinerListRow(
         Text(
             text = "•",
             style = MaterialTheme.typography.bodyMediumRegular,
-            color = MaterialTheme.colorScheme.extended.neutral500
+            color = MaterialTheme.colorScheme.extended.neutral500,
+            modifier = Modifier.clearAndSetSemantics {}
         )
         Text(
             text = name,
@@ -171,3 +183,7 @@ private fun ToteatDinerListPreview() {
         )
     }
 }
+
+@Preview(fontScale = LargeFontScale)
+@Composable
+private fun ToteatDinerListLargeFontPreview() = ToteatDinerListPreview()
