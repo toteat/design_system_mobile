@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.87] - 2026-12-09
 ### Changed
 - **AmountBottomBar**: with the detail expanded, the discount row goes right after the subtotal and before the paid amount (Subtotal, Discount, Paid, To pay), the same order as the checkout summary. It was after the paid amount. Public API and test tags are unchanged.
 
