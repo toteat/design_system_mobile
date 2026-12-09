@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+### Changed
+- **AmountBottomBar**: with the detail expanded, the discount row goes right after the subtotal and before the paid amount (Subtotal, Discount, Paid, To pay), the same order as the checkout summary. It was after the paid amount. Public API and test tags are unchanged.
+
 ## [0.1.86] - 2026-11-27
 ### Changed
 - **ToteatPrimaryButton / ToteatSecondaryButton / ToteatTertiaryButton**: a label that fills the button no longer shrinks the trailing icon (at 200 % the ticket icon of "Imprimir boleta" was squeezed to a few pixels). The icons keep their size and the label wraps in the width they leave. Every size and state is pixel-identical at the default font size.
