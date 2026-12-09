@@ -250,21 +250,6 @@ fun AmountBottomBar(
                                 testTag = if (testTag.isNotEmpty()) "${testTag}_subtotal" else ""
                             )
 
-                            if (!paidAmount.isNullOrBlank() && showPaidAmount) {
-                                Spacer(modifier = Modifier.height(2.dp))
-                                AmountRow(
-                                    label = amountPaidText,
-                                    amount = paidAmount,
-                                    amountStyle = MaterialTheme.typography.bodySmall,
-                                    amountColor = MaterialTheme.colorScheme.extended.tertiaryMuted,
-                                    labelStyle = MaterialTheme.typography.helperRegular,
-                                    labelColor = MaterialTheme.colorScheme.extended.tertiaryMuted,
-                                    amountWidth = amountWidth,
-                                isLoading = isLoading,
-                                    testTag = if (testTag.isNotEmpty()) "${testTag}_paid" else ""
-                                )
-                            }
-
                             if (!discountAmount.isNullOrBlank() && showPaidAmount) {
                                 Spacer(modifier = Modifier.height(2.dp))
                                 AmountRow(
@@ -277,6 +262,21 @@ fun AmountBottomBar(
                                     amountWidth = amountWidth,
                                 isLoading = isLoading,
                                     testTag = if (testTag.isNotEmpty()) "${testTag}_discount" else ""
+                                )
+                            }
+
+                            if (!paidAmount.isNullOrBlank() && showPaidAmount) {
+                                Spacer(modifier = Modifier.height(2.dp))
+                                AmountRow(
+                                    label = amountPaidText,
+                                    amount = paidAmount,
+                                    amountStyle = MaterialTheme.typography.bodySmall,
+                                    amountColor = MaterialTheme.colorScheme.extended.tertiaryMuted,
+                                    labelStyle = MaterialTheme.typography.helperRegular,
+                                    labelColor = MaterialTheme.colorScheme.extended.tertiaryMuted,
+                                    amountWidth = amountWidth,
+                                isLoading = isLoading,
+                                    testTag = if (testTag.isNotEmpty()) "${testTag}_paid" else ""
                                 )
                             }
 

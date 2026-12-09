@@ -17,12 +17,15 @@ import androidx.compose.ui.unit.dp
 import com.toteat.toteatds.theme.ToteatTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 private const val ConfirmTag = "toteat:id/bar_confirm"
 private const val PayTag = "toteat:id/bar_pay"
 private const val PaymentDetailTag = "toteat:id/bar_payment_detail"
 private const val SubtotalTag = "toteat:id/bar_subtotal"
 private const val PaidTag = "toteat:id/bar_paid"
+private const val DiscountTag = "toteat:id/bar_discount"
+private const val ToPayTag = "toteat:id/bar_to_pay"
 private const val ToggleTag = "toteat:id/bar_toggle_paid"
 
 @OptIn(ExperimentalTestApi::class)
@@ -262,5 +265,33 @@ class AmountBottomBarTest {
         onNodeWithTag(SubtotalTag).performClick()
 
         onNodeWithTag(PaidTag).assertDoesNotExist()
+    }
+
+    @Test
+    fun theDiscountRowGoesBetweenTheSubtotalAndThePaidAmount() = runComposeUiTest {
+        setContent {
+            ToteatTheme {
+                AmountBottomBar(
+                    subtotalAmount = "$ 5.300",
+                    paidAmount = "$ 2.800",
+                    discountAmount = "$ 2.500",
+                    amountToPay = "$ 0",
+                    onPrintPreBillClick = {},
+                    onConfirmClick = {},
+                    onPayClick = {},
+                    initialPaidAmountExpanded = true,
+                    testTag = "bar"
+                )
+            }
+        }
+
+        val subtotalTop = onNodeWithTag(SubtotalTag).fetchSemanticsNode().boundsInRoot.top
+        val discountTop = onNodeWithTag(DiscountTag).fetchSemanticsNode().boundsInRoot.top
+        val paidTop = onNodeWithTag(PaidTag).fetchSemanticsNode().boundsInRoot.top
+        val toPayTop = onNodeWithTag(ToPayTag).fetchSemanticsNode().boundsInRoot.top
+
+        assertTrue(subtotalTop < discountTop, "subtotal $subtotalTop, discount $discountTop")
+        assertTrue(discountTop < paidTop, "discount $discountTop, paid $paidTop")
+        assertTrue(paidTop < toPayTop, "paid $paidTop, to pay $toPayTop")
     }
 }
